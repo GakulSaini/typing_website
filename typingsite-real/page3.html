@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Website - Play Now</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #222;
+      overflow: hidden;
+      font-family: system-ui, sans-serif;
+    }
+
+    .container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 1000px;
+      height: 500px;
+      background: #1b1b1b;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .container .slide {
+      border-radius: 20px;
+    }
+
+    .container .slide .item {
+      width: 250px;
+      height: 320px;
+      position: absolute;
+      top: 50%;
+      transform: translate(0, -50%);
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+      background-position: 50% 50%;
+      background-size: cover;
+      display: inline-block;
+      transition: all 0.5s ease;
+    }
+
+    /* Main image full width */
+    .slide .item:nth-child(1),
+    .slide .item:nth-child(2) {
+      top: 0;
+      left: 0;
+      transform: translate(0, 0);
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+    }
+
+    /* Next two images to the right */
+    .slide .item:nth-child(3) {
+      left: 65%;
+      transform: translateY(-50%) scale(0.8);
+      opacity: 0.8;
+    }
+
+    .slide .item:nth-child(4) {
+      left: calc(65% + 270px);
+      transform: translateY(-50%) scale(0.7);
+      opacity: 0.5;
+    }
+
+    .slide .item:nth-child(n + 5) {
+      left: calc(65% + 540px);
+      opacity: 0;
+    }
+
+    /* Content section */
+    .item .content {
+      position: absolute;
+      top: 50%;
+      left: 120px;
+      width: 350px;
+      text-align: left;
+      color: #fff;
+      transform: translate(0, -50%);
+      display: none;
+    }
+
+    .slide .item:nth-child(2) .content {
+      display: block;
+    }
+
+    .content .name {
+      font-size: 48px;
+      text-transform: uppercase;
+      font-weight: bold;
+      opacity: 0;
+      animation: animate 1s ease-in-out 1 forwards;
+    }
+
+    .content .des {
+      margin-top: 15px;
+      margin-bottom: 25px;
+      font-size: 18px;
+      opacity: 0;
+      animation: animate 1s ease-in-out 0.3s 1 forwards;
+    }
+
+    .content button {
+      padding: 12px 25px;
+      border: none;
+      cursor: pointer;
+      opacity: 0;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      background-color: #ffffffc0;
+      color: #000;
+      transition: all 0.4s;
+      animation: animate 1s ease-in-out 0.6s 1 forwards;
+    }
+
+    .content button:hover {
+      background-color: #fff;
+      transform: scale(1.05);
+    }
+
+    @keyframes animate {
+      from {
+        opacity: 0;
+        transform: translateY(80px);
+        filter: blur(33px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    .button {
+      display: flex;
+      flex-direction: row;
+      gap: 20px;
+      justify-content: center;
+      position: absolute;
+      bottom: 25px;
+      width: 100%;
+    }
+
+    .button button {
+      width: 45px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid #ffffff80;
+      cursor: pointer;
+      background: #00000060;
+      color: white;
+      font-size: 20px;
+      transition: 0.3s;
+    }
+
+    .button button:hover {
+      background: #ffffff90;
+      color: #000;
+      transform: scale(1.15);
+    }
+
+    .button button:active {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="slide">
+
+      <!-- Slide 1 -->
+      <div
+        class="item"
+        style="background-image: url(photo16.jpg);"
+      >
+        <div class="content">
+          <div class="name">Space War</div>
+          <div class="des">
+            Destroy the meteoroids made up of words before they destroy the spaceship.
+          </div>
+          <a href="game1.html" target="_self">
+            <button>Play Now</button>
+          </a>
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <div
+        class="item"
+        style="background-image: url('photo17.jpg');"
+      >
+        <div class="content">
+          <div class="name">Pop Top</div>
+          <div class="des">
+            Pop the balloons of letter or symbols before they flew away in the sky.
+          </div>
+          <a href="game2.html" target="_self">
+            <button>Play Now</button>
+          </a>
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div
+        class="item"
+        style="background-image: url('photo19.webp');"
+      >
+        <div class="content">
+          <div class="name">Scooby Dooby Do</div>
+          <div class="des">
+            Type the maximum words in given time to set a new high score!
+          </div>
+          <a href="game3.html" target="_self">
+            <button>Play Now</button>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Buttons -->
+    <div class="button">
+      <button class="prev">◁</button>
+      <button class="next">▷</button>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+    let next = document.querySelector(".next");
+    let prev = document.querySelector(".prev");
+
+    next.addEventListener("click", function () {
+      let items = document.querySelectorAll(".item");
+      document.querySelector(".slide").appendChild(items[0]);
+    });
+
+    prev.addEventListener("click", function () {
+      let items = document.querySelectorAll(".item");
+      document.querySelector(".slide").prepend(items[items.length - 1]);
+    });
+  </script>
+</body>
+</html>

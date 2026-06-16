@@ -1,0 +1,918 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Website</title>
+  <style>
+    * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+
+body {
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Navbar */
+nav {
+  width: 100%;
+  padding: 20px 50px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.6);
+  transition: all 0.3s ease;
+}
+
+nav.shrink {
+  padding: 10px 40px;
+  background: rgba(0, 0, 0, 0.9);
+}
+
+nav .logo {
+  font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 30px;
+}
+
+nav ul li a {
+  text-decoration: none;
+  color: #fff;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+/* nav ul li a:hover {
+  color: #ffcc00;
+} */
+
+
+/* === NAVBAR BUTTONS ANIMATED UNDERLINE === */
+nav a {
+  position: relative;
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.1rem;
+  margin: 0 20px;
+  padding: 8px 0;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+/* Animated underline */
+nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  height: 2px;
+  background: linear-gradient(90deg, #00ffff, #ff00ff, #ffcc00);
+  border-radius: 2px;
+  transition: width 0.4s ease, left 0.4s ease;
+}
+
+/* Hover animation */
+nav a:hover {
+  color: #ffffff;
+}
+
+nav a:hover::after {
+  width: 100%;
+}
+
+nav a.active::after {
+  width: 100%;
+}
+
+
+/* Hero Section */
+.hero {
+  position: relative;
+  height: 100vh;
+  background: url("photo3.jpg") no-repeat center center / cover;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 15%;
+  text-align: left;
+  animation: fadeInBg 3s ease-in-out forwards;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.8), transparent);
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+}
+
+.hero-content h1 {
+  font-size: 48px;
+  margin-bottom: 20px;
+  white-space: nowrap;
+  border-right: 3px solid #ffcc00;
+  width: fit-content;
+  overflow: hidden;
+}
+
+.hero-content p {
+  font-size: 20px;
+  margin-bottom: 30px;
+  opacity: 0;
+  animation: fadeInUp 2s ease 2s forwards;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 30px;
+  margin-right: 15px;
+  background: #ffcc00;
+  color: #000;
+  font-weight: bold;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: #ffaa00;
+}
+
+@keyframes fadeInBg {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Sections */
+section {
+  padding: 100px 50px;
+  text-align: center;
+}
+
+section h2 {
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+
+section p {
+  font-size: 18px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* About Section */
+#about {
+  background: #252e2e;
+  padding: 100px 50px;
+}
+
+.about-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 50px;
+  align-items: center;
+  justify-content: center;
+  max-width: 1100px;
+  margin: auto;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 1s ease;
+}
+
+.about-container.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about-text {
+  flex: 1;
+  min-width: 300px;
+}
+
+.about-text h2 {
+  font-size: 55px;
+  margin-bottom: 20px;
+  color: #ffcc00;
+}
+
+.about-text p {
+  margin-bottom: 15px;
+  line-height: 1.6;
+}
+
+.about-img {
+  flex: 1;
+  min-width: 300px;
+}
+
+.about-main .about-img img {
+  width: 100%;
+  border-radius: 130px;
+  /* box-shadow: 0 0 20px rgba(249, 185, 24, 0.9); */
+  transition: transform 0.3s ease;
+}
+
+.about-main .about-img img:hover {
+  transform: scale(1.05);
+}
+
+.about-hands .about-text h2 {
+  color: #00d1ff;
+  margin-top: 125px;
+}
+
+.about-hands .about-img img,
+.about-speed .about-img img {
+  width: 100%;
+  border-radius: 0px;
+  margin-top: 125px;
+  transform: skew(-3deg);
+  transition: transform 0.3s ease;
+}
+
+.about-hands .about-img img:hover,
+.about-speed .about-img img:hover {
+  transform: skew(-3deg) scale(1.05);
+}
+
+.about-speed .about-text h2 {
+  color: #ff4d6d;
+}
+
+/* Extra Gallery */
+.about-gallery {
+  margin-top: 90px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 1s ease;
+}
+
+.about-gallery.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about-gallery h2 {
+  font-size: 32px;
+  font-family: cursive;
+  margin-bottom: 30px;
+  color: #7ddfc3;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 70px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.gallery-grid img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 15px;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.gallery-grid img:hover {
+  transform: scale(1.05) rotate(1deg);
+  /* box-shadow: 0 0 30px rgba(153, 220, 254, 0.9); */
+}
+
+/* Stats Section */
+.stats-section {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  margin-top: 40px;
+  background: #111;
+  color: #e6fafe;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 20px;
+  gap: 100px;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 1s ease;
+}
+
+.stats-section.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stats-section .stat {
+  text-align: center;
+}
+
+.stats-section .stat .icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.stats-section .stat h3 {
+  font-size: 28px;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.stats-section .stat p {
+  font-size: 16px;
+}
+
+/* Q&A Section */
+.qa-section {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  background: #ffffff;
+  color: #111;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 60px 40px;
+  gap: 80px;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 1s ease;
+}
+
+.qa-section.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.qa-section .qa-block {
+  max-width: 400px;
+}
+
+.qa-section .qa-block h3 {
+  font-size: 24px;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.qa-section .qa-block p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #666;
+}
+
+/* Contact */
+.contact {
+  background: #072a30;
+}
+
+.contact p {
+  margin: 10px 0;
+}
+
+/* Scroll-to-top */
+#topBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #ffcc00;
+  color: #000;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  display: none;
+  transition: 0.3s;
+}
+
+#topBtn:hover {
+  background: #ffaa00;
+}
+
+
+/* About Section */
+/* #about {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #0a2022, #000);
+  padding: 100px 50px;
+}
+
+#about::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    from 180deg,
+    #00ffff,
+    #ff00ff,
+    #00ffcc,
+    #00ffff
+  );
+  animation: rotateGradient 20s linear infinite;
+  filter: blur(120px);
+  opacity: 0.35;
+  z-index: 0;
+}
+
+#about .particles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+#about .particles span {
+  position: absolute;
+  display: block;
+  width: 4px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  animation: floatParticle 12s linear infinite;
+  bottom: -10px;
+}
+
+#about .particles span:nth-child(odd) {
+  width: 6px;
+  height: 6px;
+  background: rgba(255, 204, 0, 0.8);
+}
+#about .particles span:nth-child(even) {
+  background: rgba(0, 255, 255, 0.8);
+}
+
+@keyframes rotateGradient {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floatParticle {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120vh) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.about-container,
+.about-gallery,
+.stats-section,
+.qa-section {
+  position: relative;
+  z-index: 2;
+}
+
+#about.active {
+  animation: fadeInAbout 1.5s ease forwards;
+}
+@keyframes fadeInAbout {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+} */
+
+
+/* Contact Section */
+#contact {
+  position: relative;
+  background: radial-gradient(circle at 30% 30%, #001f25, #000);
+  padding: 120px 40px;
+  text-align: center;
+  overflow: hidden;
+}
+
+#contact h2 {
+  font-size: 48px;
+  color: #ffcc00;
+  margin-bottom: 60px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  /* text-shadow: 0 0 20px rgba(255, 204, 0, 0.7); */
+}
+
+.contact-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 50px;
+}
+
+.contact-card {
+  background: rgba(4, 82, 69, 0.185);
+  backdrop-filter: blur(15px);
+  border-radius: 20px;
+  padding: 40px;
+  width: 300px;
+  transition: all 0.4s ease;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+  position: relative;
+}
+
+.contact-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 0 40px rgba(0, 255, 217, 0.169);
+}
+
+.contact-card h3 {
+  font-size: 26px;
+  margin-top: 20px;
+  color: #00ffff;
+}
+
+.contact-card p a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.contact-card p a:hover {
+  color: #ffcc00;
+}
+
+.contact-img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #00ffff;
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+  transition: transform 0.3s ease;
+}
+
+.contact-card:hover .contact-img {
+  transform: scale(1.1);
+}
+
+.contact-icons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.icon {
+  font-size: 22px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.icon:hover {
+  transform: scale(1.2);
+}
+
+/* Custom icon colors
+.icon.instagram:hover { color: #e1306c; box-shadow: 0 0 20px #e1306c; }
+.icon.portfolio:hover { color: #00ccff; box-shadow: 0 0 20px #00ccff; }
+.icon.phone:hover { color: #00ff99; box-shadow: 0 0 20px #00ff99; }
+.icon.whatsapp:hover { color: #25D366; box-shadow: 0 0 20px #25D366; } */
+
+/* Floating light animation */
+/* #contact::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -20%;
+  width: 140%;
+  height: 140%;
+  background: conic-gradient(
+    from 180deg,
+    rgba(0, 255, 255, 0.3),
+    rgba(255, 204, 0, 0.3),
+    rgba(255, 0, 255, 0.3),
+    rgba(0, 255, 255, 0.3)
+  );
+  filter: blur(100px);
+  animation: rotateBg 15s linear infinite;
+  z-index: 0;
+  opacity: 0.3;
+} */
+
+#contact * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes rotateBg {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+  </style>
+</head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<body>
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">☠️GG Typing</div>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="feedback.html">Feedback</a></li>
+      <li><a href="page2.html">Get Started</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 id="hero-title"></h1>
+      <p>Boost your typing speed with fun lessons and games.</p>
+      <a href="page2.html" class="btn">Get Started</a>
+      <a href="login.html" class="btn">Login</a>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    
+
+    <div class="particles">
+  <span></span><span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+
+    <!-- Main About -->
+    <div class="about-container about-main">
+      <div class="about-text">
+        <h2>About This Site</h2>
+         <h3>
+        <p>Welcome to <b>TypeMaster</b> – your free platform to master touch typing skills. 
+        We designed this website to make typing fun, interactive, and effective for learners of all levels.</p>
+        <p>✔ Structured lessons to guide you step by step.</p>
+        <p>✔ Typing games to make learning enjoyable.</p>
+        <p>✔ Speed tests to track your improvement.</p>
+        <p>✔ 100% free and beginner-friendly.</p>
+         </h3>
+
+        <p><i>Why are'nt the keboard in alphabetical order.</i>
+          <a href="https://www.youtube.com/watch?v=HFMtfBbJxjI&t=9s" target="_self">click here</a>></p>
+
+      </div>
+
+      <div class="about-img">
+  <a href="https://www.youtube.com/watch?v=HFMtfBbJxjI&t=9s" target="_self">
+    <img src="photo4.jpg" alt="Typing Introduction Video">
+  </a>
+</div>
+
+    </div>
+
+    <!-- Left-hand & Right-hand Typing -->
+    <div class="about-container about-hands">
+
+      <div class="about-img">
+  <a href="https://www.youtube.com/watch?v=C1MRVbAytMI" target="_self">
+    <img src="photo6.png" alt="Hand Placement Typing Video">
+  </a>
+</div>
+
+      <div class="about-text">
+        <p>Learn proper hand placement on the keyboard to type faster with fewer mistakes. 
+        Our lessons guide you through using both hands effectively.</p>
+        <p>✔ Master finger placement.</p>
+        <p>✔ Reduce strain and improve efficiency.</p>
+        <i><p>👈proper hand placement</p></i>
+      </div>
+    </div>
+
+    <!-- Speed & Accuracy -->
+    <div class="about-container about-speed">
+      <div class="about-text">
+        <p>Typing isn’t just about speed – accuracy matters too! 
+        Our practice sessions are designed to help you type quickly while keeping errors to a minimum.</p>
+        <p>✔ Real-time speed tests.</p>
+        <p>✔ Accuracy tracking with detailed results.</p>
+        <i>How to train your typing speed and accuracy👉</i>
+
+      </div>
+
+     <div class="about-img">
+  <a href="https://www.youtube.com/watch?v=mowqYBCTH04" target="_self">
+    <img src="photo5.png" alt="Typing Speed and Accuracy Video">
+  </a>
+</div>
+
+    </div>
+
+    <!-- Extra Image Gallery -->
+    <div class="about-gallery">
+      <pre><h2>All the reasons to start learning 
+        how to type right now </h2></pre>
+      <div class="gallery-grid">
+        <img src="photo7.png" alt="Typing Example 1">
+        <img src="photo8.png" alt="Typing Example 2">
+        <img src="photo9.png" alt="Typing Example 3">
+        <img src="photo10.png" alt="Typing Example 4">
+        <img src="photo11.png" alt="Typing Example 5">
+        <img src="photo12.png" alt="Typing Example 6">
+      </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-section">
+      <div class="stat">
+        <div class="icon">👨‍🎓</div>
+        <h3 data-target="23000000">0</h3>
+        <p>Students</p>
+      </div>
+      <div class="stat">
+        <div class="icon">🏫</div>
+        <h3 data-target="50000">0</h3>
+        <p>Schools & Districts</p>
+      </div>
+      <div class="stat">
+        <div class="icon">👩‍🏫</div>
+        <h3 data-target="300000">0</h3>
+        <p>Teachers</p>
+      </div>
+    </div>
+
+    <!-- Q&A Section -->
+    <div class="qa-section">
+      <div class="qa-block">
+        <h3>How Does it Work?</h3>
+        <p>Keep practicing each lesson until you get all five stars. 
+          It really doesn't take much to learn, a few minutes a day for 
+          one to two weeks and you will be a pro!</p>
+      </div>
+      <div class="qa-block">
+        <h3>Do I need an account?</h3>
+        <p>You do not need to create an account. However, as you go 
+          through the lessons, you can create an optional profile in 
+          order to save your progress.</p>
+      </div>
+    </div>
+  </section>
+
+ <!-- Contact -->
+<section id="contact" class="contact">
+  <h2>Contact Us</h2>
+  <div class="contact-container">
+    <!-- Gakul Saini -->
+    <div class="contact-card">
+      <img src="photo14.jpg" alt="Gakul Saini" class="contact-img">
+      <h3>Gakul Saini</h3>
+      <p>Email: <a href="mailto:gakulsaini@gmail.com">gakulsaini@gmail.com</a></p>
+      <div class="contact-icons">
+        <a href="https://www.instagram.com/YOUR_INSTAGRAM_LINK" target="_blank" class="icon instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://YOUR_PORTFOLIO_LINK.com" target="_blank" class="icon portfolio"><i class="fas fa-globe"></i></a>
+        <a href="tel:+911234567890" class="icon phone"><i class="fas fa-phone"></i></a>
+        <a href="https://wa.me/911234567890" target="_blank" class="icon whatsapp"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+
+    <!-- Gurmukh Singh -->
+    <div class="contact-card">
+      <img src="photo13.jpg" alt="Gurmukh Singh" class="contact-img">
+      <h3>Gurmukh Singh</h3>
+      <p>Email: <a href="mailto:gurmukhsingh@gmail.com">gurmukhsingh@gmail.com</a></p>
+      <div class="contact-icons">
+        <a href="https://www.instagram.com/YOUR_INSTAGRAM_LINK2" target="_blank" class="icon instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://YOUR_PORTFOLIO_LINK2.com" target="_blank" class="icon portfolio"><i class="fas fa-globe"></i></a>
+        <a href="tel:+911234567891" class="icon phone"><i class="fas fa-phone"></i></a>
+        <a href="https://wa.me/911234567891" target="_blank" class="icon whatsapp"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+  <!-- Scroll to Top Button -->
+  <button id="topBtn">↑</button>
+
+  <script>
+    /* Typing Effect */
+    const text = "Learn Typing for Free!";
+    let i = 0;
+    function typeEffect() {
+      if (i < text.length) {
+        document.getElementById("hero-title").innerHTML += text.charAt(i);
+        i++;
+        setTimeout(typeEffect, 100);
+      }
+    }
+    window.onload = typeEffect;
+
+    /* Navbar shrink + scroll-to-top */
+    const nav = document.querySelector("nav");
+    const topBtn = document.getElementById("topBtn");
+    window.addEventListener("scroll", () => {
+      nav.classList.toggle("shrink", window.scrollY > 50);
+      topBtn.style.display = window.scrollY > 300 ? "block" : "none";
+    });
+    topBtn.onclick = () => window.scrollTo({top:0, behavior:'smooth'});
+
+    /* Scroll Reveal */
+    const reveals = document.querySelectorAll(".about-container, .about-gallery, .stats-section, .qa-section");
+    window.addEventListener("scroll", () => {
+      for (let r of reveals) {
+        let windowHeight = window.innerHeight;
+        let elementTop = r.getBoundingClientRect().top;
+        if (elementTop < windowHeight - 100) r.classList.add("active");
+      }
+    });
+
+    /* Stats Count Up */
+    function animateValue(el, end, duration) {
+      let start = 0;
+      let range = end - start;
+      let current = start;
+      let increment = end > start ? Math.ceil(range / (duration / 30)) : 1;
+      let timer = setInterval(() => {
+        current += increment;
+        if (current >= end) {
+          current = end;
+          clearInterval(timer);
+        }
+        el.textContent = current.toLocaleString();
+      }, 30);
+    }
+    let statsAnimated = false;
+    window.addEventListener("scroll", () => {
+      const statsSection = document.querySelector(".stats-section");
+      if (!statsAnimated && statsSection.getBoundingClientRect().top < window.innerHeight) {
+        statsAnimated = true;
+        document.querySelectorAll(".stats-section h3").forEach(stat => {
+          animateValue(stat, parseInt(stat.dataset.target), 2000);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

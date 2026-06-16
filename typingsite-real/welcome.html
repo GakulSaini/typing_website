@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome Transition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap');
+
+:root {
+  --num-text: 8;
+  --num-particle: 12;
+  --width: 60px;   /* increased from 40px */
+  --height: 60px;  /* increased from 40px */
+}
+
+html, body {
+  height: 100vh;
+  width: 100vw;
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Montserrat', sans-serif;
+  background: #111;
+  text-align: center;
+}
+
+/* Main container */
+.criterion {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 0;
+  width: 0;
+  transform: translate(-50%, -50%);
+  font-size: 2.6rem; /* slightly larger */
+  letter-spacing: 15px; /* more space between letters */
+}
+
+/* Backgrounds */
+.background {
+  position: absolute;
+  top: 0;
+  height: 100vh;
+  width: 0;
+  animation: background-animation 2s ease-in-out 4s forwards;
+}
+
+@keyframes background-animation {
+  0% { width: 0; opacity: 1; }
+  50% { width: 12.5%; opacity: 1; }
+  100% { width: 25%; opacity: 0; }
+}
+
+/* Text */
+.text {
+  position: absolute;
+  width: var(--width);
+  line-height: var(--height);
+  opacity: 0;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 3rem; /* bigger letters */
+  color: #ffffff;
+}
+
+.text::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: var(--height);
+  z-index: -1;
+}
+
+/* Frame */
+.frame {
+  position: absolute;
+  width: var(--width);
+  height: var(--height);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* Particles */
+.particle {
+  position: absolute;
+  width: var(--width);
+  height: var(--height);
+  border-radius: 50%;
+  opacity: 0;
+}
+</style>
+</head>
+<body>
+
+<div class="criterion" id="container"></div>
+
+<script>
+// Configuration
+const texts = ["W", "E", "L", "C", "O", "M", "E", "!"];
+const number_of_text = texts.length;
+const number_of_particle = 12;
+const container = document.getElementById('container');
+
+// Generate backgrounds
+for (let i = 0; i < number_of_text; i++) {
+  const bg = document.createElement('div');
+  bg.className = 'background';
+  bg.style.left = (12.5 * i) + '%';
+  bg.style.backgroundColor = `hsl(${i * (360 / number_of_text)}, 80%, 60%)`;
+  container.appendChild(bg);
+}
+
+// Generate texts
+for (let i = 0; i < number_of_text; i++) {
+  const txt = document.createElement('div');
+  txt.className = 'text';
+  txt.textContent = texts[i];
+  txt.style.left = `${(-number_of_text / 2 + i) * 70 + 20}px`; // more spacing between letters
+  txt.style.top = '0px';
+  txt.style.animation = `text-anim${i} 1s ease-in-out ${1 + i * 0.2}s forwards`;
+  container.appendChild(txt);
+
+  // Define animations dynamically
+  const style = document.createElement('style');
+  style.textContent = `
+  @keyframes text-anim${i} {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(3); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  `;
+  document.head.appendChild(style);
+}
+
+// Frames
+for (let i = 0; i < number_of_text; i++) {
+  const frame = document.createElement('div');
+  frame.className = 'frame';
+  frame.style.left = `${(-number_of_text / 2 + i) * 70 + 20}px`;
+  frame.style.top = '0px';
+  frame.style.backgroundColor = `hsl(${i * (360 / number_of_text)}, 80%, 60%)`;
+  frame.style.animation = `frame-anim${i} 1s ease-in-out ${i * 0.2}s forwards`;
+  container.appendChild(frame);
+
+  const style = document.createElement('style');
+  style.textContent = `
+  @keyframes frame-anim${i} {
+    0% { transform: translateY(-1000px); opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { transform: translateY(0); opacity: 0; }
+  }`;
+  document.head.appendChild(style);
+}
+
+// Particles
+for (let i = 0; i < number_of_text; i++) {
+  for (let j = 0; j < number_of_particle; j++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = `${(-number_of_text / 2 + i) * 70 + 20}px`;
+    p.style.top = '0px';
+    p.style.backgroundColor = `hsl(${i * (360 / number_of_text)}, 80%, 60%)`;
+    p.style.animation = `particle-anim${i}-${j} 1s ease-in-out ${1 + i * 0.2}s forwards`;
+    container.appendChild(p);
+
+    const angle = j * (360 / number_of_particle);
+    const style = document.createElement('style');
+    style.textContent = `
+    @keyframes particle-anim${i}-${j} {
+      0% { transform: scale(1); opacity: 0; top: 0; left: ${(-number_of_text / 2 + i) * 70 + 20}px; }
+      100% {
+        transform: scale(0);
+        opacity: 1;
+        top: ${Math.sin(angle * Math.PI / 180) * 100}px;
+        left: ${(-number_of_text / 2 + i) * 70 + 20 + Math.cos(angle * Math.PI / 180) * 100}px;
+      }
+    }`;
+    document.head.appendChild(style);
+  }
+}
+
+//It Keep "WELCOME" visible at the end
+setTimeout(() => {
+  document.querySelectorAll('.text').forEach(el => {
+    el.style.opacity = '1';
+    el.style.transform = 'scale(1)';
+  });
+}, 3500);
+
+// when we click anywhere ,main page appear ho jana 
+document.body.addEventListener('click', () => {
+  window.location.href = "index.html"; // change link (the name of next page )
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Word Defender — Typing-Only Mode (Improved)</title>
+  <style>
+    :root{
+      --bg:#000;
+      --panel:#05050a;
+      --accent:#00f0ff;
+      --accent2:#8b5cff;
+      --muted: rgba(255,255,255,0.06);
+      --font: 'Orbitron',system-ui,Arial;
+      --glass: rgba(255,255,255,0.02);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);font-family:var(--font);color:#dff;-webkit-font-smoothing:antialiased}
+    .topbar{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding:12px 18px;
+      justify-content:space-between;
+      z-index:120;
+      position:relative;
+      pointer-events:auto;
+    }
+    .topbar-left{display:flex;gap:12px;align-items:center;}
+    .topbar-right{display:flex;gap:12px;align-items:center;}
+    .btn{background:transparent;border:1px solid var(--muted);padding:10px 14px;border-radius:10px;color:#dff;cursor:pointer;font-weight:700}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#021;border:0}
+    .btn.ghost{background:transparent;border:1px dashed rgba(255,255,255,0.04)}
+    .viewport{position:relative;margin:12px auto;max-width:1400px;height:86vh;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.03);background:linear-gradient(180deg,#000012,#000);box-shadow:0 8px 40px rgba(0,0,0,0.6)}
+    canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+
+    .ship{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;width:160px;height:120px;z-index:12;pointer-events:none}
+    .ship svg{width:100%;height:100%}
+
+    .hud{z-index:140}
+    .hud .panel{
+      background:linear-gradient(90deg,var(--glass),transparent);
+      padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);
+      display:flex;gap:12px;align-items:center;font-weight:700;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    }
+    .hud .small{font-size:13px;color:#bff}
+
+    .floatingLabel{position:absolute;right:22px;top:18px;color:#9ff;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);z-index:40}
+
+    .word{position:absolute;padding:8px 14px;border-radius:12px;font-weight:700;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.06);z-index:8;pointer-events:none;backdrop-filter: blur(2px);transition:transform 120ms linear, opacity 220ms}
+    .word.boss{padding:12px 18px;border-radius:16px;font-size:20px;border:2px solid rgba(255,200,60,0.9)}
+
+    .typingHUD{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:50;padding:10px 16px;border-radius:999px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.03);min-width:420px;text-align:center}
+    .typingHUD .text{font-weight:700;letter-spacing:1px;color:var(--accent);font-size:18px}
+
+    .modal-wrap{
+      position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,0.55),rgba(0,0,0,0.7));z-index:220;backdrop-filter: blur(8px)
+    }
+    .modal-card{
+      width:520px; max-width:92vw;
+      background:linear-gradient(180deg, rgba(8,12,20,0.85), rgba(4,6,12,0.9));
+      border-radius:16px;padding:18px;border:1px solid rgba(255,255,255,0.04);text-align:center;box-shadow:0 30px 120px rgba(0,0,0,0.7);transform:translateY(20px);
+      animation:advancedPop 420ms cubic-bezier(.2,.9,.2,1) both; color:#dff; font-weight:700;
+    }
+    @keyframes advancedPop{from{opacity:0;transform:translateY(40px) scale(.98)} to{opacity:1;transform:translateY(0) scale(1)}}
+    .modal-header{display:flex;align-items:center;gap:12px;justify-content:center}
+    .modal-title{font-size:20px;margin:6px 0}
+    .modal-text{color:#cfe;margin:12px 0 18px}
+    .modal-actions{display:flex;gap:12px;justify-content:center}
+    .modal-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px;cursor:pointer;color:#dff}
+    .score-list{max-height:260px;overflow:auto;text-align:left;padding:8px;border-radius:8px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.015));border:1px solid rgba(255,255,255,0.02)}
+    .score-item{display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px dashed rgba(255,255,255,0.02);font-size:13px;color:#bff}
+    .score-item:last-child{border-bottom:0}
+
+    @media (max-width:900px){
+      .viewport{height:78vh}.ship{width:120px;height:100px}.typingHUD{min-width:300px}
+      .modal-card{width:92vw;padding:14px}
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="hud"><div class="panel">
+        <div class="small">Score: <strong id="score">0</strong></div>
+        <div class="small">Wave: <strong id="waveNum">0</strong> / <span id="wavesPerLevel">10</span></div>
+        <div class="small">Level: <strong id="levelName">Easy</strong></div>
+      </div></div>
+    </div>
+
+    <div></div><!-- center spacer -->
+
+    <div class="topbar-right">
+      <select id="levelSelect" class="btn" style="padding:8px;border-radius:8px">
+        <option value="0">Easy</option>
+        <option value="1">Medium</option>
+        <option value="2">Hard</option>
+        <option value="3">Insane</option>
+      </select>
+      <button id="startBtn" class="btn primary">Start</button>
+      <button id="pauseBtn" class="btn">Pause</button>
+      <button id="restartBtn" class="btn">Restart</button>
+      <button id="scoresBtn" class="btn ghost">Scores</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="floatingLabel" id="healthLabel">Health: <strong id="health">100</strong></div>
+
+    <div class="ship" id="ship">
+      <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid meet">
+        <defs><linearGradient id="sg1" x1="0" x2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs>
+        <g>
+          <ellipse cx="100" cy="120" rx="60" ry="14" fill="#001" opacity="0.12"/>
+          <path d="M40 70 C75 20,125 20,160 70 L140 100 C115 78 85 78 60 100z" fill="url(#sg1)"/>
+          <rect x="88" y="58" width="24" height="22" rx="4" fill="#021" opacity="0.6" />
+        </g>
+      </svg>
+    </div>
+
+    <div id="domLayer" style="position:absolute;inset:0;z-index:8;pointer-events:none"></div>
+    <div class="typingHUD" id="typingHUD"><div class="text" id="typedText">Type to destroy falling words</div></div>
+  </div>
+
+  <div id="modalRoot" style="display:none"></div>
+
+  <script>
+  (function(){
+    const $ = id=>document.getElementById(id);
+    const canvas = $('gameCanvas'), ctx = canvas.getContext('2d'); let W=0,H=0;
+    function resize(){W=canvas.width=canvas.clientWidth; H=canvas.height=canvas.clientHeight;}
+    window.addEventListener('resize',()=>{ resize(); /* reposition existing elements if needed */ },{passive:true}); resize();
+
+    // configuration
+    const WAVES_PER_LEVEL = 10;
+    const LEVELS = [
+      {name:'Easy', concurrent:1, spawnInterval:1400, baseFall: 40, pool: ['sun','sky','tree','lake','moon','star','path','cloud','room','bird','apple','stone','blue','green','soft']},
+      {name:'Medium', concurrent:1, spawnInterval:1200, baseFall: 55, pool: ['aurora','nebula','comet','orbit','quantum','rocket','galaxy','asteroid','prism','cipher','vector','lambda']},
+      {name:'Hard', concurrent:3, spawnInterval:1000, baseFall: 75, pool: ['shadow','canvas','tundra','ember','pixel','signal','console','fusion','cosmos','matrix','gravity','zenith']},
+      {name:'Insane', concurrent:4, spawnInterval:850, baseFall: 100, pool: ['exoplanet','microgravity','relativity','singularity','antimatter','astrobiology','chronometer','thermodynamic','photosynthesis']}
+    ];
+
+    function wordsForWaveIndex(oneBased){
+      if(oneBased === 1) return 5;
+      if(oneBased >=2 && oneBased <=4) return 8;
+      if(oneBased >=5 && oneBased <=6) return 12;
+      if(oneBased >=7 && oneBased <=8) return 16;
+      if(oneBased >=9 && oneBased <=10) return 20;
+      return 8;
+    }
+
+    const state = {
+      running: false, paused: false, score: 0,
+      levelIndex: 0, wave: 0, health: 100, words: [], spawnTimer: 0, stars: [],
+      targetWordsThisWave: 0,
+      spawnedThisWave: 0,
+      pendingSpawnQueue: [],
+      waveCleared: false
+    };
+
+    const dom = $('domLayer'); const typedText = $('typedText'); const scoreEl = $('score'); const waveNum = $('waveNum'); const levelName = $('levelName'); const healthEl = $('health'); const wavesPerLevelEl = $('wavesPerLevel');
+
+    let typedBuffer = '';
+
+    function makeStars(n=140){
+      state.stars.length=0;
+      for(let i=0;i<n;i++){
+        state.stars.push({x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.6 + 0.4, speed: Math.random()*0.25 + 0.25 });
+      }
+    }
+    const rand = (a,b)=>Math.random()*(b-a)+a;
+
+ // slower, constant speed across all levels
+function spawnWord(text){
+  const el = document.createElement('div');
+  el.className='word';
+  el.textContent = text;
+  const xPercent = Math.max(6, Math.min(94, 50 + rand(-36,36)));
+  el.style.left = xPercent + '%';
+  el.style.top='-120px';
+  el.style.fontSize = (14 + Math.floor(rand(0,10))) + 'px';
+  dom.appendChild(el);
+
+  // ⏬ decreased falling speed
+  const v = 55 * (Math.max(0.6, Math.min(1.6, H/600)));  
+  const obj = {id:Math.random().toString(36).slice(2,9), text, el, x: xPercent, y:-120, v: v};
+  state.words.push(obj);
+}
+
+// slower spawning (reduce frequency too)
+function spawnWaveWords(){
+  state.pendingSpawnQueue.forEach(tid => clearTimeout(tid));
+  state.pendingSpawnQueue.length = 0;
+  state.spawnedThisWave = 0;
+
+  const lvl = LEVELS[state.levelIndex];
+  const pool = lvl.pool;
+  const total = state.targetWordsThisWave;
+
+  // ⏬ slower word appearance rate
+  const baseInterval = Math.max(1000, lvl.spawnInterval * 1.4); 
+  let accumulatedDelay = 150;
+
+  for (let i = 0; i < total; i++) {
+    const delay = Math.max(0, accumulatedDelay + rand(-150, 250));
+    const tid = setTimeout(()=>{ 
+      spawnWord(pool[Math.floor(Math.random()*pool.length)]); 
+      state.spawnedThisWave++; 
+    }, delay);
+    state.pendingSpawnQueue.push(tid);
+    accumulatedDelay += baseInterval + rand(250, 450);
+  }
+
+  const finalSafety = setTimeout(()=> { checkWaveClear(); }, accumulatedDelay + 1000);
+  state.pendingSpawnQueue.push(finalSafety);
+}
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playLaserSound() {
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.frequency.setValueAtTime(900, audioCtx.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.12);
+
+      gainNode.gain.setValueAtTime(0.28, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+
+      oscillator.start(audioCtx.currentTime);
+      oscillator.stop(audioCtx.currentTime + 0.12);
+    }
+
+    function playExplosionSound() {
+      const bufferSize = audioCtx.sampleRate * 0.45;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.15));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1000, audioCtx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.5);
+
+      const gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0.36, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+      noise.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      noise.start(audioCtx.currentTime);
+      noise.stop(audioCtx.currentTime + 0.5);
+    }
+
+    function animateLaserTo(tx,ty,cb){
+      playLaserSound();
+      const startX = W/2; const startY = H - 70; const dur = 220; const t0 = performance.now();
+      function step(t){
+        const p = Math.min(1,(t-t0)/dur);
+        drawBackground(t);
+        ctx.save(); ctx.globalCompositeOperation='lighter';
+        const alpha = 0.95 - p*0.9; ctx.strokeStyle = `rgba(0,240,255,${alpha})`; ctx.lineWidth = 3 + p*6;
+        ctx.beginPath(); ctx.moveTo(startX,startY); ctx.lineTo(startX + (tx-startX)*p, startY + (ty-startY)*p); ctx.stroke();
+        ctx.restore();
+        if(p<1) requestAnimationFrame(step); else { setTimeout(()=>{ cb(); }, 60); }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function destroyByTyping(i){
+      const w = state.words[i]; if(!w) return;
+      const r = w.el.getBoundingClientRect(); const vp = canvas.getBoundingClientRect();
+      const wx = r.left - vp.left + r.width/2; const wy = r.top - vp.top + r.height/2;
+      animateLaserTo(wx,wy, ()=>{
+        try{ w.el.remove(); }catch(e){}
+        const idx = state.words.findIndex(x=>x.id===w.id);
+        if(idx>=0) state.words.splice(idx,1);
+        state.score += Math.max(8, w.text.length*5);
+        scoreEl.textContent = state.score;
+        state.health = Math.min(100, state.health + 3); healthEl.textContent = state.health;
+        typedBuffer = '';
+        renderTyped();
+        checkWaveClear();
+      });
+    }
+
+    window.addEventListener('keydown',(e)=>{
+      if(isModalOpen()){
+        if(e.key === 'Enter'){ e.preventDefault(); triggerModalPrimary(); return; }
+        return;
+      }
+
+      if(!state.running || state.paused) return;
+
+      if(e.key === 'Enter' || e.key === ' ' || e.code === 'Space') { e.preventDefault(); return; }
+
+      if(e.key.length===1 && /^[a-zA-Z]$/.test(e.key)){
+        typedBuffer += e.key.toLowerCase(); renderTyped();
+        const idx = state.words.findIndex(w => w.text.toLowerCase() === typedBuffer);
+        if(idx >= 0){
+          destroyByTyping(idx);
+        } else {
+          // no harm keeping typedBuffer so user can continue typing
+        }
+      } else if(e.key === 'Backspace'){
+        typedBuffer = typedBuffer.slice(0,-1); renderTyped();
+      }
+    });
+
+    function renderTyped(){ typedText.textContent = typedBuffer.length? typedBuffer : 'Type to destroy falling words'; }
+
+    let last = performance.now();
+    function loop(now){
+      const dt = Math.min(0.05,(now-last)/1000); last = now;
+
+      if(state.running && !state.paused){
+        // update falling words
+        for(let i=state.words.length-1;i>=0;i--){
+          const w = state.words[i];
+          w.y += w.v * dt;
+          // gentle sway based on y and id to vary movement
+          const sway = Math.sin((w.y/80) + i*0.7)*6;
+          w.el.style.left = (w.x) + '%';
+          // set transform with pixel translate for x and y
+          w.el.style.transform = `translate(${sway}px, ${w.y}px)`;
+          if(w.y > H - 120){
+            try{ w.el.remove(); }catch(e){}
+            state.words.splice(i,1);
+            state.health = Math.max(0, state.health - 10);
+            healthEl.textContent = state.health;
+            if(state.health<=0){
+              playExplosionSound();
+              saveScoreAutoOnGameOver();
+              showPopup('Game Over','Your ship was destroyed. Score: '+state.score, true);
+              state.running=false;
+            }
+            // check wave clear after word fell
+            checkWaveClear();
+          }
+        }
+
+        // spawnTimer left as background pacing if you want to add periodic events later
+        state.spawnTimer -= dt*1000;
+        if(state.spawnTimer <= 0){
+          state.spawnTimer = LEVELS[state.levelIndex].spawnInterval;
+        }
+      }
+
+      drawBackground(now);
+      requestAnimationFrame(loop);
+    }
+
+    function drawBackground(t){
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = '#000007'; ctx.fillRect(0,0,W,H);
+      for(let s of state.stars){
+        s.y += s.speed * 1.8;
+        if(s.y > H + 6) s.y = -6;
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.6 * (s.r/2)) + ')';
+        ctx.fillRect(s.x, s.y, s.r, s.r);
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      for(let i=0;i<3;i++){
+        ctx.beginPath();
+        const cx = W * (0.2 + 0.3*i + Math.sin(t/300 + i)/30);
+        const cy = H * (0.2 + Math.cos(t/400 + i)/40);
+        ctx.ellipse(cx, cy, 300 + i*120, 80 + i*30, 0, 0, Math.PI*2);
+        const grad = ctx.createRadialGradient(cx,cy,10,cx,cy,400);
+        grad.addColorStop(0, 'rgba(40,80,120,0.02)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // wave control & checking
+    function checkWaveClear() {
+      // wave cleared when no words left and all words for this wave have been spawned
+      if (state.words.length === 0 && state.spawnedThisWave >= state.targetWordsThisWave && !state.waveCleared) {
+        state.waveCleared = true;
+        showPopup('Wave Cleared', 'Great — wave ' + (state.wave + 1) + ' cleared!', false, () => {
+          // onContinue
+          // cancel any leftover timeouts (safety) and clear queue
+          state.pendingSpawnQueue.forEach(tid => clearTimeout(tid));
+          state.pendingSpawnQueue.length = 0;
+
+          state.wave++;
+          // if completing the last wave of level
+          if (state.wave >= WAVES_PER_LEVEL) {
+            // advance level or win
+            if (state.levelIndex < LEVELS.length - 1) {
+              showPopup('Level Complete', 'Entering ' + LEVELS[state.levelIndex + 1].name, false, () => {
+                state.levelIndex++;
+                state.wave = 0;
+                levelName.textContent = LEVELS[state.levelIndex].name;
+                wavesPerLevelEl.textContent = WAVES_PER_LEVEL;
+                state.waveCleared = false;
+                startNextWave();
+              });
+            } else {
+              saveScoreAutoOnGameOver();
+              showPopup('You Win!', 'You completed all levels 🎉 Final score: ' + state.score, true);
+            }
+          } else {
+            state.waveCleared = false;
+            startNextWave();
+          }
+        });
+      }
+    }
+
+    function startNextWave() {
+      const waveOneBased = state.wave + 1;
+      state.targetWordsThisWave = wordsForWaveIndex(waveOneBased);
+      state.spawnedThisWave = 0;
+      state.waveCleared = false;
+      waveNum.textContent = state.wave + 1;
+      // clear leftover DOM words (if any)
+      // but normally words array is empty when starting a new wave
+      spawnWaveWords();
+    }
+
+    function startGame() {
+      // reset everything and begin
+      state.running = true; state.paused = false;
+      state.score = 0; state.levelIndex = parseInt($('levelSelect').value, 10); state.wave = 0; state.health = 100;
+      state.waveCleared = false;
+      // clear existing DOM word elements
+      for (const w of state.words) { try { w.el.remove(); } catch (e) {} }
+      state.words = [];
+      state.pendingSpawnQueue.forEach(tid => clearTimeout(tid)); state.pendingSpawnQueue.length = 0;
+      scoreEl.textContent = state.score; waveNum.textContent = 0; wavesPerLevelEl.textContent = WAVES_PER_LEVEL; levelName.textContent = LEVELS[state.levelIndex].name; healthEl.textContent = state.health;
+      typedBuffer = ''; renderTyped(); state.spawnTimer = 0; last = performance.now();
+      makeStars(160);
+      startNextWave();
+      // ensure single loop runs (it will schedule itself)
+      requestAnimationFrame(loop);
+    }
+
+    function endGame(){
+      state.running=false; state.paused=false; saveScoreAutoOnGameOver(); showPopup('Game Over','Your ship was destroyed. Score: '+state.score, true);
+    }
+
+    // Score storage & UI
+    const STORAGE_KEY = 'worddefender_scores_v1';
+    function loadScores(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      }catch(e){ return []; }
+    }
+    function saveScores(arr){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }catch(e){}
+    }
+    function saveCurrentScore(manualSave=false){
+      const list = loadScores();
+      const entry = {score: state.score, level: LEVELS[state.levelIndex].name, wave: state.wave, date: new Date().toISOString(), manual: !!manualSave};
+      list.push(entry);
+      while(list.length>100) list.shift();
+      saveScores(list);
+      return entry;
+    }
+    function getHighScore(){
+      const list = loadScores();
+      if(list.length===0) return null;
+      let best = list[0];
+      for(const s of list) if(s.score > best.score) best = s;
+      return best;
+    }
+    function saveScoreAutoOnGameOver(){
+      if(state.score > 0){
+        saveCurrentScore(false);
+      }
+    }
+
+    // Modal system
+    const modalRoot = $('modalRoot');
+    let modalPrimaryAction = null;
+
+    function isModalOpen(){ return modalRoot.style.display === 'flex'; }
+    function triggerModalPrimary(){ if(modalPrimaryAction) modalPrimaryAction(); }
+
+    function showPopup(title, text, isFinal=false, onContinue=null){
+      modalPrimaryAction = null;
+      modalRoot.innerHTML=''; modalRoot.style.display='flex';
+      const wrap = document.createElement('div'); wrap.className='modal-wrap';
+      const card = document.createElement('div'); card.className='modal-card';
+      const header = document.createElement('div'); header.className='modal-header';
+      const h = document.createElement('div'); h.className='modal-title'; h.textContent = title;
+      header.appendChild(h);
+      const p = document.createElement('div'); p.className='modal-text'; p.textContent = text;
+
+      const btnRow = document.createElement('div'); btnRow.className='modal-actions';
+      const btnPrimary = document.createElement('button'); btnPrimary.className='btn primary'; btnPrimary.textContent = isFinal ? 'Restart' : (onContinue ? 'Continue' : 'OK');
+
+      btnPrimary.onclick = ()=>{
+        closeModal();
+        if(isFinal){
+          startGame();
+        } else if(onContinue){
+          onContinue();
+        }
+      };
+      modalPrimaryAction = ()=>btnPrimary.click();
+
+      const btnSecondary = document.createElement('button'); btnSecondary.className='modal-ghost'; btnSecondary.textContent = 'Close';
+      btnSecondary.onclick = ()=>{ closeModal(); };
+
+      btnRow.appendChild(btnPrimary);
+      btnRow.appendChild(btnSecondary);
+
+      card.appendChild(header);
+      card.appendChild(p);
+      card.appendChild(btnRow);
+      wrap.appendChild(card);
+      modalRoot.appendChild(wrap);
+    }
+
+    function showScoresPopup(){
+      modalPrimaryAction = null;
+      modalRoot.innerHTML=''; modalRoot.style.display='flex';
+      const wrap = document.createElement('div'); wrap.className='modal-wrap';
+      const card = document.createElement('div'); card.className='modal-card';
+      const header = document.createElement('div'); header.className='modal-header';
+      const h = document.createElement('div'); h.className='modal-title'; h.textContent = 'Saved Scores';
+      header.appendChild(h);
+
+      const high = getHighScore();
+      const highText = document.createElement('div'); highText.className='modal-text'; highText.textContent = high ? `High Score: ${high.score} — ${high.level} (on ${new Date(high.date).toLocaleString()})` : 'No scores yet';
+
+      const listWrap = document.createElement('div'); listWrap.className='score-list';
+      const scores = loadScores().slice().reverse();
+      if(scores.length===0){
+        const none = document.createElement('div'); none.className='score-item'; none.textContent = 'No saved scores yet';
+        listWrap.appendChild(none);
+      } else {
+        scores.forEach(s=>{
+          const item = document.createElement('div'); item.className='score-item';
+          const left = document.createElement('div'); left.textContent = `${s.score} • ${s.level} • wave ${s.wave}`;
+          const right = document.createElement('div'); right.style.opacity=0.8; right.style.fontSize='12px'; right.textContent = new Date(s.date).toLocaleString();
+          item.appendChild(left); item.appendChild(right);
+          listWrap.appendChild(item);
+        });
+      }
+
+      const actions = document.createElement('div'); actions.className='modal-actions';
+      const btnSave = document.createElement('button'); btnSave.className='btn primary'; btnSave.textContent = 'Save Current Score';
+      btnSave.onclick = ()=>{
+        const entry = saveCurrentScore(true);
+        showToast(`Saved: ${entry.score} (${entry.level})`);
+        showScoresPopup();
+      };
+      const btnClear = document.createElement('button'); btnClear.className='modal-ghost'; btnClear.textContent = 'Clear All';
+      btnClear.onclick = ()=>{
+        if(confirm('Clear all saved scores?')){ saveScores([]); showScoresPopup(); }
+      };
+      const btnClose = document.createElement('button'); btnClose.className='modal-ghost'; btnClose.textContent = 'Close';
+      btnClose.onclick = ()=>closeModal();
+
+      actions.appendChild(btnSave);
+      actions.appendChild(btnClear);
+      actions.appendChild(btnClose);
+
+      card.appendChild(header);
+      card.appendChild(highText);
+      card.appendChild(listWrap);
+      card.appendChild(actions);
+      wrap.appendChild(card);
+      modalRoot.appendChild(wrap);
+    }
+
+    function closeModal(){ modalRoot.style.display='none'; modalPrimaryAction = null; }
+
+    function showToast(msg, time=1200){
+      const d = document.createElement('div');
+      d.style.position='fixed'; d.style.bottom='18px'; d.style.left='50%'; d.style.transform='translateX(-50%)';
+      d.style.background='linear-gradient(90deg,var(--accent),var(--accent2))'; d.style.color='#021'; d.style.padding='8px 12px'; d.style.borderRadius='999px'; d.style.zIndex=400; d.style.fontWeight=700; d.textContent = msg;
+      document.body.appendChild(d); setTimeout(()=>{ d.style.transition='opacity 260ms'; d.style.opacity=0; setTimeout(()=>d.remove(),260); }, time);
+    }
+
+    // UI bindings
+    $('startBtn').addEventListener('click', ()=>{ startGame(); });
+    $('pauseBtn').addEventListener('click', ()=>{
+      if(!state.running) return;
+      state.paused = !state.paused;
+      $('pauseBtn').textContent = state.paused? 'Resume':'Pause';
+    });
+    $('restartBtn').addEventListener('click', ()=>{ startGame(); });
+    $('levelSelect').addEventListener('change', ()=>{ levelName.textContent = LEVELS[parseInt($('levelSelect').value,10)].name; });
+
+    $('scoresBtn').addEventListener('click', ()=>{ showScoresPopup(); });
+
+    window.addEventListener('keydown', function keepDefaultFromCausingWeirdness(e){
+      if(isModalOpen()){
+        if(e.key === 'Enter'){ e.preventDefault(); }
+        return;
+      }
+      if(e.code === 'Space' && (document.activeElement === document.body || document.activeElement === canvas)){
+        e.preventDefault();
+      }
+    }, {passive:false});
+
+    (function shipBob(){ let t=0; function step(){ t += 0.015; const y = Math.sin(t)*6; const el = $('ship'); el.style.transform = `translateX(-50%) translateY(${ -y }px)`; requestAnimationFrame(step); } requestAnimationFrame(step); })();
+
+    // initialize
+    makeStars(160); wavesPerLevelEl.textContent = WAVES_PER_LEVEL; levelName.textContent = LEVELS[0].name; resize(); drawBackground(performance.now());
+
+    window.__WD = { state, LEVELS, startGame, endGame, showPopup };
+
+  })();
+  </script>
+</body>
+</html>

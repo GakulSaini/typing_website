@@ -1,0 +1,2253 @@
+<!DOCTYPE html>  
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TypeCraft – Advanced Typing Trainer</title>
+
+  <style>
+   body {
+  margin: 0;
+  font-family: sans-serif;
+  height: 100vh;
+  background: linear-gradient(95deg, #117860, #05292b, #085f7e, #033227);
+  background-size: 400% 400%;
+  animation: gradientMove 15s ease infinite;
+  color: #e6edf3;
+  display: flex;
+  flex-direction: column;
+}
+
+/* @keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+} */
+
+
+    header {
+      background: #191e25;
+      padding: 12px 20px;
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .top-left-title {
+      font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .top-buttons {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    header button {
+      background: #053b35;
+      color: #c9d1d9;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      font-size: 13px;
+    }
+
+    header button:hover {
+      color:#000 ;
+      background: #e4efbe;
+      transform: scale(1.05);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    nav {
+      width: 300px;
+      background:linear-gradient(105deg, #d7af82, #20232f);
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    nav h3 {
+      margin: 12px 0 6px 0;
+      font-size: 14px;
+      color: #16161f;
+      text-transform: uppercase;
+    }
+
+    nav button.lesson-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin: 6px 0;
+      background: radial-gradient( #042d35, #111);
+      color: #c9d1d9;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      position: relative;
+      font-size: 14px;
+    }
+
+    nav button.lesson-btn:hover {
+      color: #000;
+      background: #f6f2de;
+      transform: translateX(4px);
+    }
+
+    nav button.small {
+      padding: 6px 8px;
+      font-size: 13px;
+      width: auto;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .locked {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .lock-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .completed {
+      background: #1f6f3f !important;
+      color: #d9fbe8 !important;
+      border: 1px solid #1aa157;
+    }
+
+    .completed::after {
+      content: "✓";
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: bold;
+    }
+
+    #content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .title-row {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    #lessonTitle {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    #lessonSub {
+      color: #ffffff;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    #typingBlockWrap {
+      background: transparent;
+      padding: 0;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 920px;
+      font-size: 25px;
+      line-height: 1.8;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 220px;
+      position: relative;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    #typingBlock {
+      background: #161b22;
+      padding: 20px;
+      border-radius: 12px;
+      width: calc(100% - 40px);
+      font-size: 25px;
+      line-height: 1.8;
+      display: flex;
+      flex-wrap: wrap;
+      min-height: 140px;
+      cursor: text;
+      max-height: 30px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      scroll-behavior: smooth;
+      outline: none;
+    }
+
+    #typingBlock:focus {
+      border: 3px solid #fff;
+      /* box-shadow: 0 0 5px #ebeaea; */
+    }
+
+    #typingBlock::-webkit-scrollbar {
+      display: none;
+    }
+     
+    .char {
+      display: inline-flex;
+      align-items: center;
+      margin: 1px;
+      justify-content: center;
+      min-width: 15px;
+      height: 1.5em;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      vertical-align: 0.08em;
+    }
+
+    .char.correct {
+      background: #238636;
+      color: #000;
+    }
+
+    .char.incorrect {
+      background: #f85149;
+      color: #000;
+    }
+
+    .char.current {
+      background: transparent !important;
+      color: #ffffff !important;
+      position: relative;
+    }
+
+    .char.current::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 2px;
+      right: 2px;
+      height: 3px;
+      background-color: #0078d4;
+      border-radius: 2px 2px 0 0;
+    }
+
+
+    #idleTip {
+      position: absolute;
+      top: -38px;
+      right: 12px;
+      background: #7cc7ec;
+      color: #0a3030;
+      padding: 6px 10px;
+      border-radius: 30px;
+      font-size: 14px;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      z-index: 5;
+      animation: fadeIn 0.5s;
+    }
+
+    #idleTip::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      right: 14px;
+      border: 6px solid transparent;
+      border-top-color: #030913;
+    }
+
+    .typing-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+    }
+
+    #controls {
+      margin-top: 3px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+    }
+
+    #controls button {
+      background: #b69c74;
+      color: #000000;
+      padding: 6px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      border: 1px solid #ffffff;
+    }
+
+    #controls button:hover {
+      color: #fff;
+      background: #041818;
+    }
+
+    #progressBar {
+      height: 10px;
+      width: 90%;
+      max-width: 800px;
+      background: #919eab;
+      border-radius: 6px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    #progress {
+      height: 100%;
+      width: 0;
+      background: #093f3f;
+      transition: width 0.3s ease;
+    }
+
+    #result {
+      margin-top: 14px;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .keyboard {
+      margin-top: 5px;
+      margin-bottom: -40px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 700px;
+      padding: 12px;
+      background: #0e1116;
+      border-radius: 12px;
+      box-shadow: 0 0 100px rgba(0, 0, 0, 0.4);
+    }
+
+    .keyboard-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .key {
+      background: #21262d;
+      text-align: center;
+      border-radius: 6px;
+      padding: 14px 0;
+      min-width: 42px;
+      flex: none;
+      user-select: none;
+      font-size: 14px;
+    }
+
+    .key.backspace {
+      min-width: 90px;
+    }
+
+    .key.tab {
+      min-width: 70px;
+    }
+
+    .key.caps {
+      min-width: 80px;
+    }
+
+    .key.enter {
+      min-width: 90px;
+    }
+
+    .key.shift {
+      min-width: 100px;
+    }
+
+    .key.space {
+      min-width: 350px;
+    }
+
+    .key.highlight {
+      background: #58a6ff;
+      color: #000;
+    }
+
+    .key.correct-flash {
+      background: #238636 !important;
+      color: #000 !important;
+    }
+
+    .key.wrong-flash {
+      background: #f85149 !important;
+      color: #000 !important;
+    }
+
+    .popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(9, 173, 151, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .popup-content {
+      background: #031f22;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      animation: fadeInUp 0.6s;
+      max-width: 520px;
+      width: 92%;
+      position: relative;
+    }
+
+    .stars {
+      font-size: 30px;
+      color: gold;
+      margin: 12px 0;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #unlockModal .popup-content {
+      border: 1px solid #262c33;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    .stat-card,
+    .badge {
+      background: #042020;
+      border: 1px solid #4f5e60;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .badge.locked {
+      opacity: 0.5;
+    }
+
+    .badges-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    /* toc modal */
+    #tocModal .toc-list {
+      max-height: 60vh;
+      overflow: auto;
+      text-align: left;
+    }
+
+    .toc-item {
+      padding: 8px;
+      border-radius: 8px;
+      margin: 6px 0;
+      background: #043f38;
+      border: 1px solid #021620;
+      cursor: pointer;
+    }
+
+    .toc-item:hover {
+      color: #000;
+      background: #e4efbe;
+    }
+
+      .toc-button-wrap button {
+      width: 120px; /* same fixed width */
+      background-color: #053b35; /* blue background */
+      color: #fff; /* white text */
+      border: none;
+      padding: 8px 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+      text-align: center;
+    }
+    .toc-button-wrap button:hover {
+      color: #021620;
+      background-color: #e4efbe; /* darker blue on hover */
+    }
+
+    /* condensed top-right progress panel */
+    .progress-panel {
+      background: #0f141a;
+      border: 1px solid #26303a;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 140px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      font-size: 13px;
+    }
+
+    .progress-panel .mini {
+      font-size: 12px;
+      color: #9aa5ad;
+    }
+
+    .stars-inline {
+      font-size: 16px;
+      color: gold;
+    }
+
+    .points {
+      font-weight: 700;
+    }
+
+    .toc-button-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+      
+    /*extraaaaaaaaaaaaa animaaaaaaaaaaatiiiiiooooonnnnnnnnnn*/
+
+        /* Style for the feedback button */
+    div[style*="position:fixed"] > button {
+      background-color: #053b35; /* blue background */
+      color: #fff; /* white text */
+      border: none;
+      padding: 10px 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 400;
+      transition: background-color 0.3s ease;
+      box-shadow: 0 2px 6px rgba(122, 249, 207, 0.6);
+    }
+    div[style*="position:fixed"] > button:hover {
+      color: #022730;
+      background-color: #e4efbe; /* darker blue on hover */
+      box-shadow: 0 4px 12px rgba(6, 20, 13, 0.8);
+    }
+
+  
+    @keyframes fadeInSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.popup-content {
+  animation: fadeInSlideUp 0.4s ease forwards;
+  opacity: 0;
+}
+.popup[style*="display: flex"] .popup-content {
+  opacity: 1;
+}
+
+
+
+/* button {
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+button:hover, button:focus {
+  transform: scale(1.05);
+  outline: none;
+} */
+
+
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+.char.correct {
+  animation: pop 0.3s ease;
+}
+.char.incorrect {
+  animation: pop 0.3s ease;
+}
+
+
+
+.key.correct-flash {
+  animation: flashCorrect 0.3s ease forwards;
+}
+.key.wrong-flash {
+  animation: flashWrong 0.3s ease forwards;
+}
+@keyframes flashCorrect {
+  0% { background-color: #238636; color: #000; transform: scale(1); }
+  50% { background-color: #2ea043; color: #000; transform: scale(1.1); }
+  100% { background-color: #238636; color: #000; transform: scale(1); }
+}
+@keyframes flashWrong {
+  0% { background-color: #f85149; color: #000; transform: scale(1); }
+  50% { background-color: #ff6b6b; color: #000; transform: scale(1.1); }
+  100% { background-color: #f85149; color: #000; transform: scale(1); }
+}
+
+
+
+#progress {
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+  box-shadow: 0 0 8px #58a6ff;
+}
+
+
+#idleTip {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+#idleTip[style*="display: block"] {
+  opacity: 1;
+}
+
+
+
+.lesson-btn {
+  opacity: 0;
+  transform: translateX(-20px);
+  animation: slideFadeIn 0.4s forwards;
+}
+.lesson-btn:nth-child(odd) {
+  animation-delay: 0.1s;
+}
+.lesson-btn:nth-child(even) {
+  animation-delay: 0.2s;
+}
+@keyframes slideFadeIn {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+
+.lesson-btn:hover {
+  transform: translateX(4px) scale(1.03);
+}
+
+
+
+#popupStars {
+  animation: sparkle 1.5s infinite;
+}
+@keyframes sparkle {
+  0%, 100% { text-shadow: 0 0 5px gold, 0 0 10px gold; }
+  50% { text-shadow: 0 0 15px gold, 0 0 25px gold; }
+}
+
+
+.popup {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.popup[style*="display: flex"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.popup-content {
+  transform: scale(0.8);
+  opacity: 0;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+.popup[style*="display: flex"] .popup-content {
+  transform: scale(1);
+  opacity: 1;
+}
+
+
+/* Example button base style */
+button, .popup-button {
+  background-color: rgb(14, 120, 109);  /* Default background */
+  border: 1px solid #ccc;
+  padding: 10px 15px;
+  font-size: 18px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  color: black;  /* Text color */
+}
+
+
+button:hover, .popup-button:hover {
+  background-color: #ffd700; /* Gold highlight on hover */
+  color: rgb(0, 0, 0);
+}
+
+
+
+
+#badgePopupContent {
+  animation: bounceGlow 1.5s ease forwards;
+  box-shadow: 0 0 0 transparent;
+}
+@keyframes bounceGlow {
+  0% {
+    transform: scale(0.8);
+    box-shadow: 0 0 0 transparent;
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 15px gold;
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 8px gold;
+    opacity: 1;
+  }
+}
+
+
+
+.badge {
+  opacity: 0;
+  transform: scale(0.9);
+  animation: badgeFadeIn 0.5s forwards;
+}
+.badge.locked {
+  opacity: 0.5;
+  transform: scale(0.9);
+}
+.badges-wrap .badge:nth-child(1) { animation-delay: 0.1s; }
+.badges-wrap .badge:nth-child(2) { animation-delay: 0.2s; }
+.badges-wrap .badge:nth-child(3) { animation-delay: 0.3s; }
+.badges-wrap .badge:nth-child(4) { animation-delay: 0.4s; }
+.badges-wrap .badge:nth-child(5) { animation-delay: 0.5s; }
+.badges-wrap .badge:nth-child(6) { animation-delay: 0.6s; }
+.badges-wrap .badge:nth-child(7) { animation-delay: 0.7s; }
+.badges-wrap .badge:nth-child(8) { animation-delay: 0.8s; }
+.badges-wrap .badge:nth-child(9) { animation-delay: 0.9s; }
+@keyframes badgeFadeIn {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+
+#badgeName {
+  animation: glowText 2s ease infinite alternate;
+}
+@keyframes glowText {
+  from {
+    text-shadow: 0 0 5px gold;
+    color: #ffd700;
+  }
+  to {
+    text-shadow: 0 0 15px gold;
+    color: #fffacd;
+  }
+}
+
+
+
+/* #badgePopup {
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start; 
+  padding-top: 40px;       
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  z-index: 1000;
+}
+#badgePopup[style*="display: block"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+#badgePopupContent {
+  width: auto;
+  max-width: 360px;
+  animation: bounceGlow 1.5s ease forwards;
+  box-shadow: 0 0 0 transparent;
+  margin: 0 auto;
+} */
+
+/* .bubbles {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: -1;
+  overflow: hidden;
+}
+.bubbles span {
+  position: absolute;
+  display: block;
+  width: 20px; height: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  animation: rise 20s infinite ease-in;
+  bottom: -150px;
+}
+.bubbles span:nth-child(1) { left: 25%; width: 40px; height: 40px; animation-duration: 18s; }
+.bubbles span:nth-child(2) { left: 10%; animation-duration: 22s; animation-delay: 2s; }
+.bubbles span:nth-child(3) { left: 70%; width: 30px; height: 30px; animation-duration: 25s; }
+.bubbles span:nth-child(4) { left: 40%; width: 50px; height: 50px; animation-duration: 20s; animation-delay: 3s; }
+.bubbles span:nth-child(5) { left: 65%; animation-duration: 23s; animation-delay: 1s; }
+.bubbles span:nth-child(6) { left: 75%; width: 60px; height: 60px; animation-duration: 26s; }
+.bubbles span:nth-child(7) { left: 35%; width: 20px; height: 20px; animation-duration: 19s; }
+.bubbles span:nth-child(8) { left: 50%; width: 25px; height: 25px; animation-duration: 21s; animation-delay: 2s; }
+
+@keyframes rise {
+  0% { transform: translateY(0) scale(1); opacity: 0.2; }
+  50% { opacity: 0.5; }
+  100% { transform: translateY(-1200px) scale(1.5); opacity: 0; }
+} */
+ 
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-left-title">
+      <div>☠️GG Typing</div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="top-buttons">
+        <button onclick="showStats()">📊stats</button>
+        <button onclick="showBadges()">🏅badges</button>
+        <button onclick="customTest()">✍custom text</button>
+      </div>
+
+      <!-- small condensed progress panel placed inline next to top buttons -->
+      <div class="progress-panel" id="progressPanel" aria-live="polite">
+        <div style="display:flex;flex-direction:column;min-width:72px">
+          <div class="mini" style="font-size:11px">Completed</div>
+          <div id="panelCompleted" style="font-weight:700;font-size:14px">0</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-start;min-width:66px">
+          <div class="mini" style="font-size:11px">Stars</div>
+          <div id="panelStars" class="stars-inline">☆☆☆</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;min-width:48px">
+          <div class="mini" style="font-size:11px">Pts</div>
+          <div id="panelPoints" class="points" style="font-size:13px">0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav id="lessonList"></nav>
+
+    <div id="content">
+      <div class="title-row">
+        <div>
+          <div id="lessonTitle">Select a Lesson</div>
+          <!-- now we show group (e.g., "Home Row") instead of repeating the exact title -->
+          <div id="lessonSub">Choose a lesson from the left</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <!-- idle tip sits visually near the typing block (absolute inside typingWrap) -->
+        </div>
+      </div>
+
+      <div id="typingBlockWrap" class="typing-wrap">
+        <div id="idleTip">Start typing…</div>
+        <div id="typingBlock" tabindex="0" aria-label="Typing area"></div>
+
+        <div id="controls">
+          <button onclick="retryLesson()">🔁</button>
+        </div>
+      </div>
+
+      <div id="progressBar"><div id="progress"></div></div>
+      <div id="result"></div>
+      <div class="keyboard" id="keyboard"></div>
+    </div>
+  </main>
+
+  <!-- Lesson Completed -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h2>Lesson Completed!</h2>
+      <div class="stars" id="popupStars">⭐⭐⭐</div>
+      <div id="popupResult"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center">
+        <button onclick="closePopup()">Close</button>
+        <button onclick="nextFromPopup()">Next (Enter)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlock modal -->
+  <div class="popup" id="unlockModal">
+    <div class="popup-content">
+      <div class="unlock-close-x" onclick="closeUnlock()">✕</div>
+      <div class="unlock-lock-icon">🔒</div>
+
+      <div style="padding-top:8px">
+        <div class="unlock-title">Are you sure?</div>
+        <hr style="border:none;border-top:1px solid #20282d;margin:10px 0 16px 0">
+        <div style="color:#a2acb4;line-height:1.6;text-align:left">
+          I highly recommend going through every lesson and not jumping ahead.
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:20px">
+          <button class="unlock-continue" id="unlockConfirm">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats modal -->
+  <div class="popup" id="statsModal">
+    <div class="popup-content" id="statsContent"></div>
+  </div>
+
+  <!-- Badges modal -->
+  <div class="popup" id="badgesModal">
+    <div class="popup-content" id="badgesContent"></div>
+  </div>
+
+  <!-- Badge earned popup -->
+  <div class="popup" id="badgePopup" style="pointer-events:none">
+    <div class="popup-content" id="badgePopupContent" style="width:auto;max-width:360px">
+      <div style="font-size:20px;font-weight:700">Badge Earned!</div>
+      <div id="badgeName" style="margin-top:8px;font-size:18px"></div>
+    </div>
+  </div>
+
+  <!-- Table of contents modal -->
+  <div class="popup" id="tocModal">
+    <div class="popup-content" style="max-width:820px">
+      <h2>Table of Contents</h2>
+      <div class="toc-list" id="tocList" style="margin-top:12px;text-align:left"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:center">
+        <button onclick="closeToc()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <div style="position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:10">
+   <a href="feedback.html"> <button onclick="feedback()">💬 feedback</button></a>
+  </div>
+  <div class="bubbles">
+  <span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span>
+</div>
+
+
+ <script>
+  // ====== Data & refs (items now have title + text) ======
+  const LESSONS = [
+    {
+      group: "Home Row",
+      keys: "asdfghjkl;",
+      items: [
+        {
+          title: "keys> f&j",
+          text: "ffff jjjj ffff jjjj ff jj fff jjj fj fj jf jf jjf ffj fjfj jfjf fjf fjf jfj jfj"
+        },
+        {
+          title: "keys> d&k",
+          text: "dddd kkkk ddd kkk dkk dkk dkd kdk kkd kd dk dkdk kdkd k d kk kkdd ddkd kddk kdk"
+        },
+        {
+          title: "keys> s&l",
+          text: "llll ssss lsls slsl ssl lls ss ll slsl ssls llsl lsls lsl sll ssll llss l s l sl"
+        },
+        {
+          title: "keys> a&;",
+          text: "aaaa ;;;; a; ;a aa; ;;a aa ;; ;;a ;;; a;a; aa; a;a; ;a;a aa aa; ;;a; a;; ;;; aaa"
+        },
+        {
+          title: "first eight keys",
+          text: "all dad fall ask dada; lad jad fad alfa salsa flask; sad jakk glad had; dalda halda lag"
+        },
+        {
+          title: "practice L hand",
+          text: "dad adda dada sad sada fas asdf fdsa dada daf saf ass add dfd faad dass fass sass dad adad "
+        },
+        {
+          title: "Practice R hand",
+          text: "jk kl l; ;j jkl kl; ;klk ;;ll jkjk jll; ;lkj lkj ljk; ;lk ;lk kl kl kkkl lllj ;lkk jkl lkj"
+        },
+        {
+          title: "keys> g&h",
+          text: "ggg hhh ghgh hghg hh gg hgh ggh hhg hgh gggg hhhh hhgg hhhg gghg hg hggh gh hhgh"
+        },
+        {
+          title: "home row review",
+          text: "glad dad had half a glass as salad; dad shall ask dada shall ask glass shall had flags ask shall ask had flask jaff; had has add kaff"
+        }
+      ]
+    },
+
+    {
+      group: "Top Row",
+      keys: "qwertyuiop",
+      items: [
+        { 
+          title: "keys> r&u",
+          text: "ruru rrrr uuuu frfr juju rufj fujr urjf rufj jjrr rrjr ufjr fjruf jjfu urju frru urfj jufr" 
+        },
+        { 
+          title: "keys> e&i",
+          text: "eeee iiii ee ii eeii iiee idke dede kiki edki ikde iekd keed ikii idie kike ided iede ikde" 
+        },
+        { 
+          title: "keys> w&o",
+          text: "wwww oooo wowo owow swsw olol lolo swsw owls lsow slow swow wolo oswl lsws owso llol owos"
+        },
+        {
+          title: "keys> q&y", 
+          text: "qqqq yyyy yqyq yqyq aqqa yjjy qyah jyhqa jyhah jqyy qaahy hqyaj jyqaj jayhq yhyjq aqjyh yq" 
+        },
+        { 
+          title: "keys> t&p",
+          text: "tttt pppp tpt ptp tftf p;p; ft;p f;tp f;pt ptfp tpft ;ptt ;p;; ;ptf fptf ptfp fttp ptpt pppt" 
+        },
+        { 
+          title: "review top row",
+          text: "qwerty top true troy route pop up rept riot tire tiro wiper type ore wet pow rip yet tower pour writ opt out pie prey" 
+        },
+        { 
+          title: "Top + Home",
+          text: "fistulography guitars jet drake powder house rat hill guilt quilt good god party jug kite sad type hat fart sit yougt trust"
+        }
+      ]
+    },
+
+    {
+      group: "Bottom Row",
+      keys: "zxcvbnm",
+      items: [
+        { 
+          title: "keys> v&m",
+          text: "vvvv mmmm vv mm vvmm vmvm mvmv vfvf mjmj vfjm vmjf mjfv jmjf mjmv mvj vmv jfv mjm vmv vvj fvm" 
+        },
+        { 
+          title: "keys> c&,",
+          text: "cccc ,,,, ck,c ,dkc  ,kdc ,c,k ,dkc dkd kck kcc ,dd ,c,c kc,d ,cc, ,c,k ,ckd kc,c ,dkd k,c ,kd "
+        },
+        { 
+          title: "keys> x&.",
+          text: "xxx ... .x.x .sl xsx xl lx .sxl .xls .x.l .xxs .x xlx. x. .sl ..x .... xx.x slx. .xls .xls .x.x" 
+        },
+        { 
+          title: "keys> z&/",
+          text: "zzaa //;; /z;a/ /;a /z;a zaz/ ;/az //z/ /a; ;z ;/a /z/ a;/z /zz; /zz; /a;z/ ;z/a /z;a z/z; /z;/ " 
+        },
+        { 
+          title: "keys> b&n",
+          text: "bbnn nbnb bb nn bnjf jnfb bjf jbnf jbnj bnfj bnfb bnfbnjnf jnfb jnbj nfjb jnfb bnjf jfjn njbf"
+        },
+        { 
+          title: "review bottom row",
+          text: "zcxc vc vb bn nm ,m ., /, /.,  mnb bvcv xvb nxmz nxbc mcnv .,mbn bcvz xc vvbv zzz/ .z,m mnbv cv" 
+        },
+        { 
+          title: "Bottom + Home",
+          text: "flams snack hands glands chank jack chalk fad lad calm bash dang bad bald lakh balm desk damn schmalz zad lamha namk zxcv cv" 
+        }
+      ]
+    },
+
+    {
+      group: "Shift Key ",
+      keys: ",.;'\"?!ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()abcdefghijklmnopqrstuvwxyz",
+      items: [
+        { 
+          title: "HOME ROW",
+          text: "Glad Dad Had Half a Glass As Salad; Dad Shall Ask Dada Shall Ask Glass Shall Had Flags Ask Shall Ask Had Flask Jaff; Had Has Add Kaff" 
+        },
+        { 
+          title: "TOP ROW",
+          text: "Qwerty Top True Troy Route Pop Up Rept Riot Tire Tiro Wiper Type Ore Wet Pow Rip Yet Tower Pour Writ Opt Out Pie Prey"
+        },
+        { 
+          title: "BOTTOM ROW",
+          text: "Flams Snack Hands Glands Chank Jack Chalk Fad Lad Calm Bash Dang Bad Bald Lakh Balm Desk Damn Schmalz zad Lamha Namk Zxcv Cv"
+        },
+        { 
+          title: "OTHER",
+          text: "&&& *** j&j  k*k ((( ))) l(l ;); !!! @@@ a!a s@s ### $$$ d#d f$f %%% ^^^ g%g h^h ::: /??/ <a>a<a>"
+        }
+      ]
+    },
+
+    {
+      group: "Left hand",
+      keys: ",.;'\"?!ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()abcdefghijklmnopqrstuvwxyz",
+      items: [
+        {
+           title: "3 Letter Words", 
+           text: "act age bed bee car cat dad deb dev ear eat egg far few gag gas rat raw rax sat saw sea tax tea veg was wat wet zag zax zed zee"
+        },
+        {
+           title: "4 Letter Words",
+           text: "aces acre baba bags cart crab data deer ease ever fact feed gear grab rare read safe seat text verb wave were zees zest "
+        },
+        {
+           title: "5 Letter Words",
+           text: "added after brace brave carat craft dated dwarf erase extra fades fears gated grass radar saber serve verbs waste zebra" 
+        },
+        {
+           title: "6 letter Words", 
+           text: "adverb beebee carved dexter easter faster gadget racers screws tasted tester weaved weewee xebecs zagged zested" 
+        },
+        {
+           title: "7 Letter Words", 
+           text: "adverse beavers cabbage dresser extract freezes greater readers seabags terrace vacated watered weevers wettest zebrass zesters"
+        }
+      ]
+    },
+
+    {
+      group: "Right hand",
+      keys: ",.;'\"?!ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()abcdefghijklmnopqrstuvwxyz",
+      items: [
+        {
+           title: "Basic Symbols",
+           text: "him hin hip hmm hoh hoi hom hon hoo hop hoy huh hui hum hun hup hyp ilk ill imp ink inn ion jin jol joy jun khi" 
+        },
+        {
+           title: "Money",
+           text: "hili hill holy hulk jill jimp jink jinn john join joky joll jump junk kiln kilo kilp lily lion milk monk only oppo pump"
+        },
+        {
+           title: "Passwords",
+           text: "hippo holly imply jimmy jolly kinky knoll linky lolly milky mommy nippy nylon onion phony puppy pylon union yummy yuppy " 
+        },
+        {
+           title: "Percent & Ampersand",
+           text: "holloo inhoop jimply johnny knolly konini limply lookup milium minion oilily plummy unholy uphill uplook youpon"
+        },
+        {
+           title: "Stars & Dashes", 
+           text: "homonym hyponym jillion jimminy jumpily kinkily lumpkin milkily million opinion plumply pumpkin"
+        }
+      ]
+    },
+
+    {
+      group: "All Keys – Normal",
+      keys: ",.;'\"?!ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()abcdefghijklmnopqrstuvwxyz",
+      items: [
+        { 
+          title: "Clock",
+          text: "Clocks have different ways of displaying the time. Analog clocks indicate time with a traditional clock face and moving hands. Digital clocks display a numeric representation of time " 
+        },
+        { 
+          title: "Colors", 
+          text: "Black Grey Red Blue Orange White Brown Pink Yellow Green Purple Maroon Turquoise Cyan Navy blue Gold Tomato Teal Lime Cyan Wheat Salmon Olive Aqua Violet Chocolate Azure Sİlver Bronze Navy " 
+        },
+        { 
+          title: "Counting",
+          text: "One,two,three,four,five,six,seven,eight,nine,ten,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninty,hundred,thousand,lakhs,crore,million,billion,trillion." 
+        },
+        { 
+          title: "Sleep",
+          text: "Sleep is a state of reduced mental and physical activity in which consciousness is altered and certain sensory activity is inhibited. "
+        },
+        { 
+          title: "TouchTyping",
+          text: "In this technique, the typist keeps their eyes on the source copy at all times. Touch typing also involves the use of the home row method, where typists rest their wrist down, rather than lifting up."
+        }
+      ]
+    },
+
+    {
+      group: "All Keys – Medium",
+      keys: ",.;'\"?!ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()abcdefghijklmnopqrstuvwxyz",
+      items: [
+        {
+          title: "Apple",
+          text: "Apples grown from seeds tend to be very different from those of their parents, and the resultant fruit frequently lacks desired characteristics. For commercial purposes, including botanical evaluation, apple cultivars are propagated by clonal grafting onto rootstocks. " 
+        },
+        { 
+          title: "Pen",
+          text: "A pen is a common writing instrument that applies ink to a surface, typically paper, for writing or drawing.Early pens such as reed pens, quill pens, dip pens and ruling pens held a small amount of ink on a nib or in a small void."
+
+        },
+        { 
+          title: "Telephone",
+          text: "A telephone, commonly shortened to phone, is a telecommunications device that enables two or more users to conduct a conversation when they are too far apart to be easily heard directly. A telephone converts sound, typically and most efficiently the human voice," 
+        },
+        { 
+          title: "Phone", 
+          text: "Handheld mobile phones were introduced for personal service starting in 1973. In later decades, the analog cellular system evolved into digital networks with greater capability and lower cost. Convergence in communication services has provided a broad spectrum of capabilities in cell phones, including mobile computing, giving rise to the smartphone"
+        },
+        { 
+          title: "Asteriod", 
+          text: "Asteroids have historically been observed from Earth. The first close-up observation of an asteroid was made by the Galileo spacecraft. Several dedicated missions to asteroids were subsequently launched by NASA and JAXA, with plans for other missions in progress."
+        }
+      ]
+    },
+
+    {
+      group: "All Keys – Hard",
+      keys: ",.;'\"?!ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()abcdefghijklmnopqrstuvwxyz",
+      items: [
+        { 
+          title: "China",
+          text: "China and India traded places as the largest economies in the world from 1 to 1800 CE. China was a major economic power for much of recorded history, with the highest GDP per capita until 1500.[14][15][16] The Silk Road became the main eastwest trading route in the Asian hinterlands while the Straits of Malacca stood as a major sea route. "
+        },
+        {
+           title: "Asia",
+          text: "It covers an area of more than 44 million square kilometres,about 30% of Earth's total land area and 8% of Earth's total surface area. The continent, which has long been home to the majority of the human population,[12] was the site of many of the first civilisations. Its 4.7 billion people constitute roughly 60% of the world's population." 
+        },
+        { 
+          title: "Australia",
+          text: "Australia, officially the Commonwealth of Australia, is a country comprising the mainland of the Australian continent, the island of Tasmania and numerous smaller islands.[N 6] It has a total area of 7,688,287 km2 (2,968,464 sq mi), making it the sixth-largest country in the world and the largest in Oceania. Australia is the world's flattest and driest inhabited continent.[17] It is a megadiverse country, and its size gives it a wide variety of landscapes and climates including deserts in the interior and tropical rainforests along the coast." 
+        },
+        { 
+          title: "Africa",
+          text: "Africa is the world's second-largest and second-most populous continent after Asia. At about 30.3 million km2 (11.7 million square miles) including adjacent islands, it covers 20% of Earth's land area and 6% of its total surface area.[9] With nearly 1.4 billion people as of 2021, it accounts for about 18% of the world's human population. Africa's population is the youngest among all the continents;[10][11] the median age in 2012 was 19.7, when the worldwide median age was 30.4.[12] Based on 2024 projections, Africa's population will exceed 3.8 billion people by 2100." 
+        },
+         { 
+          title: "United States",
+          text: " Clashes with the British Crown over taxation and lack of parliamentary representation sparked the American Revolution, leading to the Declaration of Independence on July 4, 1776. Victory in the 1775–1783 Revolutionary War brought international recognition of U.S. sovereignty and fueled westward expansion, dispossessing native inhabitants. As more states were admitted, a NorthSouth division over slavery led the Confederate States of America to attempt secession and fight the Union in the 1861 to 1865 American Civil War." 
+        }
+      ]
+    }
+  ];
+
+  // ====== DOM refs ======
+  const lessonList   = document.getElementById('lessonList');
+  const lessonTitle  = document.getElementById('lessonTitle');
+  const lessonSub    = document.getElementById('lessonSub');
+  const resultEl     = document.getElementById('result');
+  const progress     = document.getElementById('progress');
+  const keyboard     = document.getElementById('keyboard');
+  const popup        = document.getElementById('popup');
+  const popupResult  = document.getElementById('popupResult');
+  const typingBlock  = document.getElementById('typingBlock');
+  const idleTip      = document.getElementById('idleTip');
+  const unlockModal  = document.getElementById('unlockModal');
+  const unlockConfirm= document.getElementById('unlockConfirm');
+  const badgePopup   = document.getElementById('badgePopup');
+  const badgeNameEl  = document.getElementById('badgeName');
+  const tocModal     = document.getElementById('tocModal');
+  const tocList      = document.getElementById('tocList');
+
+  // ====== Top panel refs ======
+  const panelCompleted = document.getElementById('panelCompleted');
+  const panelStars     = document.getElementById('panelStars');
+  const panelPoints    = document.getElementById('panelPoints');
+
+  // ====== persistence store ======
+  const store = {
+    read() {
+      try {
+        return JSON.parse(localStorage.getItem('tc_progress') || '{}');
+      } catch(e) {
+        return {};
+      }
+    },
+
+    write(d) {
+      try {
+        localStorage.setItem('tc_progress', JSON.stringify(d));
+      } catch(e) {}
+    },
+
+    setLessonDone(g, i, stats) {
+      const data = this.read();
+
+      data.lessons = data.lessons || {};
+      data.lessons[`${g}-${i}`] = { done: true, ...stats };
+
+      data.unlocks = data.unlocks || {};
+      data.unlocks[`${g}-${i+1}`] = true;
+
+      data.totals = data.totals || { completed: 0, bestWPM: 0, bestACC: 0, totalWPM: 0, sessions: 0 };
+
+      data.totals.completed = Object.values(data.lessons).filter(v => v.done).length;
+      data.totals.bestWPM   = Math.max(data.totals.bestWPM || 0, stats.wpm || 0);
+      data.totals.bestACC   = Math.max(data.totals.bestACC || 0, stats.accuracy || 0);
+      data.totals.totalWPM  = (data.totals.totalWPM || 0) + (stats.wpm || 0);
+      data.totals.sessions  = (data.totals.sessions || 0) + 1;
+
+      this.write(data);
+
+      checkBadgesOnProgress(data);
+      updateTopPanel();
+    },
+
+    isDone(g, i) {
+      const d = this.read();
+      return !!(d.lessons && d.lessons[`${g}-${i}`] && d.lessons[`${g}-${i}`].done);
+    },
+
+    isUnlocked(g, i) {
+      if (i === 0) return true;
+      const d = this.read();
+      return !!(d.unlocks && d.unlocks[`${g}-${i}`]);
+    },
+
+    unlock(g, i) {
+      const d = this.read();
+      d.unlocks = d.unlocks || {};
+      d.unlocks[`${g}-${i}`] = true;
+      this.write(d);
+      updateTopPanel();
+    },
+
+    setBadge(id) {
+      const d = this.read();
+      d.badges = d.badges || [];
+      if (!d.badges.includes(id)) {
+        d.badges.push(id);
+        this.write(d);
+        updateTopPanel();
+      }
+    },
+
+    getBadges() {
+      const d = this.read();
+      return d.badges || [];
+    },
+
+    clearAll() {
+      localStorage.removeItem('tc_progress');
+      updateTopPanel();
+    }
+  };
+
+  // ====== compute a global lesson index mapping ======
+  function buildIndexMap() {
+    const map = [];
+    let global = 1;
+
+    LESSONS.forEach((sec, g) => {
+      sec.items.forEach((it, i) => {
+        map.push({
+          g,
+          i,
+          global,
+          group: sec.group,
+          title: it.title
+        });
+        global++;
+      });
+    });
+
+    return map;
+  }
+
+  const INDEX_MAP = buildIndexMap();
+
+  // ====== UI: lessons & keyboard ======
+  function addResetButtonToNav() {
+    const wrap = document.createElement('div');
+    wrap.className = 'toc-button-wrap';
+
+    const tocBtn = document.createElement('button');
+    tocBtn.className = 'small';
+    tocBtn.textContent = '📚 TOC';
+    tocBtn.onclick = () => openToc();
+    wrap.appendChild(tocBtn);
+
+    const btn = document.createElement('button');
+    btn.className = 'small';
+    btn.textContent = 'Reset Progress';
+    btn.onclick = () => {
+      if (!confirm('Reset all saved progress? This will clear all saved progress in this browser.')) return;
+      store.clearAll();
+      refreshButtonsFromStore();
+      alert('Saved progress cleared.');
+    };
+    wrap.appendChild(btn);
+
+    lessonList.appendChild(wrap);
+  }
+
+  // ====== Current lesson state ======
+  let currentText   = '';
+  let currentKeys   = '';
+  let currentGroup  = null;
+  let currentIndex  = null;
+
+  let startTime     = null;
+  let correct       = 0;
+  let total         = 0;
+  let paused        = false;
+  let typedValue    = '';
+  let idleTimer     = null;
+  let popupHandlerBound = false;
+
+  function loadLessons() {
+    lessonList.innerHTML = '';
+    addResetButtonToNav();
+
+    LESSONS.forEach((section, gIndex) => {
+      const h = document.createElement('h3');
+      h.textContent = section.group;
+      lessonList.appendChild(h);
+
+      section.items.forEach((itemObj, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'lesson-btn';
+        btn.dataset.g = gIndex;
+        btn.dataset.i = i;
+
+        const globalNum = getGlobalNumber(gIndex, i);
+
+        // ONLY show Lesson number and title
+        btn.innerHTML = `<div style="font-weight:700">Lesson ${globalNum}: ${escapeHtml(itemObj.title)}</div>`;
+
+        const unlocked = store.isUnlocked(gIndex, i);
+        const done = store.isDone(gIndex, i);
+
+        if (!unlocked) {
+          btn.classList.add('locked');
+
+          const lock = document.createElement('span');
+          lock.className = 'lock-icon';
+          lock.textContent = '🔒';
+          btn.appendChild(lock);
+
+          btn.addEventListener('click', () =>
+            tryOpenLocked(gIndex, i, btn, itemObj.text, section.keys)
+          );
+        } else {
+          // clicking starts the lesson immediately
+          btn.onclick = () =>
+            startLesson(
+              itemObj.text,
+              `Lesson ${globalNum}: ${itemObj.title}`,
+              section.keys,
+              gIndex,
+              i
+            );
+        }
+
+        if (done) btn.classList.add('completed');
+
+        lessonList.appendChild(btn);
+      });
+    });
+
+  buildKeyboard();
+  buildTocContent();
+}
+
+function escapeHtml(s) {
+  return (s + '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function getGlobalNumber(g, i) {
+  const entry = INDEX_MAP.find(e => e.g === g && e.i === i);
+  return entry ? entry.global : (g + '-' + i);
+}
+
+function buildTocContent() {
+  tocList.innerHTML = '';
+
+  INDEX_MAP.forEach(entry => {
+    const el = document.createElement('div');
+    el.className = 'toc-item';
+
+    el.innerHTML = `
+      <div style="font-weight:700">
+        Lesson ${entry.global}: ${escapeHtml(entry.title)}
+      </div>
+      <div style="color:#9aa5ad;font-size:12px;margin-top:4px">
+        ${escapeHtml(entry.group)}
+      </div>
+    `;
+
+    el.onclick = () => {
+      const { g, i } = entry;
+      const sec = LESSONS[g];
+      const item = sec.items[i];
+      const btn = getLessonButton(g, i);
+
+      if (btn && btn.classList.contains('locked')) {
+        tryOpenLocked(g, i, btn, item.text, sec.keys);
+      } else {
+        startLesson(item.text, `Lesson ${entry.global}: ${item.title}`, sec.keys, g, i);
+      }
+
+      closeToc();
+    };
+
+    tocList.appendChild(el);
+  });
+}
+
+function openToc() {
+  tocModal.style.display = 'flex';
+}
+
+function closeToc() {
+  tocModal.style.display = 'none';
+}
+
+function buildKeyboard() {
+  keyboard.innerHTML = '';
+
+  const rows = [
+    ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "Backspace"],
+    ["Tab", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]", "\\"],
+    ["CapsLock", "a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "'", "Enter"],
+    ["Shift", "z", "x", "c", "v", "b", "n", "m", ",", ".", "/", "Shift"],
+    ["Space"]
+  ];
+
+  rows.forEach(row => {
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'keyboard-row';
+
+    row.forEach(k => {
+      const key = document.createElement('div');
+      key.className = 'key';
+
+      if (k === 'Backspace') key.classList.add('backspace');
+      if (k === 'Tab')       key.classList.add('tab');
+      if (k === 'CapsLock')  key.classList.add('caps');
+      if (k === 'Enter')     key.classList.add('enter');
+      if (k === 'Shift')     key.classList.add('shift');
+      if (k === 'Space')     key.classList.add('space');
+
+      key.id = 'key-' + k;
+      key.textContent = k;
+
+      rowDiv.appendChild(key);
+    });
+
+    keyboard.appendChild(rowDiv);
+  });
+}
+
+// ====== key mapping & highlighting ======
+const shiftMap = {
+  '!': '1',
+  '@': '2',
+  '#': '3',
+  '$': '4',
+  '%': '5',
+  '^': '6',
+  '&': '7',
+  '*': '8',
+  '(': '9',
+  ')': '0',
+  ':': ';',
+  '"': "'",
+  '?': '/',
+  '<': ',',
+  '>': '.',
+  '|': '\\',
+  '_': '-',
+  '+': '='
+};
+
+function requiresShift(ch) {
+  if (!ch) return false;
+  if (shiftMap[ch]) return true;
+  return /[A-Z]/.test(ch);
+}
+
+function getKeyLabelForChar(ch) {
+  if (!ch && ch !== '') return null;
+  if (ch === ' ') return 'Space';
+  if (shiftMap[ch]) return shiftMap[ch];
+  return String(ch).toLowerCase();
+}
+
+function clearHighlights() {
+  document.querySelectorAll('.key').forEach(k => k.classList.remove('highlight'));
+}
+
+function highlightKey(nextChar) {
+  clearHighlights();
+  if (!nextChar && nextChar !== '') return;
+
+  if (requiresShift(nextChar)) {
+    const s = document.getElementById('key-Shift');
+    if (s) s.classList.add('highlight');
+  }
+
+  const label = getKeyLabelForChar(nextChar);
+
+  let el =
+    document.getElementById('key-' + label) ||
+    document.getElementById('key-' + nextChar) ||
+    document.getElementById('key-' + String(nextChar).toLowerCase());
+
+  if (!el && label && label.length === 1) {
+    el = document.getElementById('key-' + label.charAt(0));
+  }
+
+  if (el) el.classList.add('highlight');
+}
+
+function flashKey(typedChar, isCorrect) {
+  const label = getKeyLabelForChar(typedChar);
+
+  let el =
+    document.getElementById('key-' + label) ||
+    document.getElementById('key-' + typedChar) ||
+    document.getElementById('key-' + String(typedChar).toLowerCase());
+
+  if (el) {
+    el.classList.add(isCorrect ? 'correct-flash' : 'wrong-flash');
+    setTimeout(() => el.classList.remove('correct-flash', 'wrong-flash'), 250);
+  }
+
+  if (requiresShift(typedChar)) {
+    const s = document.getElementById('key-Shift');
+    if (s) {
+      s.classList.add(isCorrect ? 'correct-flash' : 'wrong-flash');
+      setTimeout(() => s.classList.remove('correct-flash', 'wrong-flash'), 250);
+    }
+  }
+}
+
+// ====== lesson engine ======
+function startLesson(txt, title, allowedKeys, gIndex = null, iIndex = null) {
+  currentText  = txt || '';
+  currentKeys  = allowedKeys || '';
+  currentGroup = gIndex;
+  currentIndex = iIndex;
+
+  lessonTitle.textContent = title || lessonTitle.textContent;
+  lessonSub.textContent   = LESSONS[gIndex]?.group || 'Lesson';
+
+  typingBlock.innerHTML = '';
+
+  for (let i = 0; i < currentText.length; i++) {
+    const sp = document.createElement('span');
+    sp.textContent = currentText[i];
+    sp.className   = 'char';
+    if (i === 0) sp.classList.add('current');
+    typingBlock.appendChild(sp);
+  }
+
+  typedValue = '';
+  startTime  = null;
+  correct    = 0;
+  total      = 0;
+  paused     = false;
+
+  typingBlock.focus();
+  resetIdleWatch();
+
+  if (currentText && currentText.length > 0) {
+    highlightKey(currentText[0]);
+  }
+
+  resultEl.innerHTML = '';
+}
+
+function resetIdleWatch() {
+  idleTip.style.display = 'none';
+  if (idleTimer) clearTimeout(idleTimer);
+
+  idleTimer = setTimeout(() => {
+    idleTip.style.display = 'block';
+  }, 5000);
+}
+
+typingBlock.addEventListener('keydown', (e) => {
+  if (popup.style.display === 'flex') {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      nextFromPopup();
+    }
+    return;
+  }
+
+  if (paused) return;
+  if (!startTime) startTime = Date.now();
+
+  if (e.key.length === 1 || e.key === 'Backspace' || e.key === ' ') {
+    e.preventDefault();
+  }
+
+  resetIdleWatch();
+
+  if (e.key === 'Backspace') {
+    typedValue = typedValue.slice(0, -1);
+  } else if (e.key.length === 1 || e.key === ' ') {
+    typedValue += e.key;
+  }
+
+  total++;
+
+  const spans = typingBlock.querySelectorAll('.char');
+  correct = 0;
+
+  for (let i = 0; i < spans.length; i++) {
+    spans[i].classList.remove('correct', 'incorrect', 'current');
+
+    if (i < typedValue.length) {
+      if (typedValue[i] === currentText[i]) {
+        spans[i].classList.add('correct');
+        correct++;
+      } else {
+        spans[i].classList.add('incorrect');
+      }
+    }
+  }
+
+  if (typedValue.length < spans.length) {
+    spans[typedValue.length].classList.add('current');
+    typingBlock.scrollTop = spans[typedValue.length].offsetTop - typingBlock.offsetTop - 50;
+  }
+
+  const expectedChar   = currentText[typedValue.length - 1];
+  const lastTypedChar  = typedValue[typedValue.length - 1];
+
+  if (lastTypedChar) {
+    flashKey(lastTypedChar, lastTypedChar === expectedChar);
+  }
+
+  const nextExpectedIndex = typedValue.length;
+
+  if (nextExpectedIndex < currentText.length) {
+    highlightKey(currentText[nextExpectedIndex]);
+  } else {
+    clearHighlights();
+  }
+
+  const accuracy = Math.round((correct / total) * 100 || 0);
+  const elapsed  = (Date.now() - startTime) / 1000 / 60;
+  const words    = typedValue.trim().split(/\s+/).filter(w => w).length;
+  const wpm      = Math.round(words / elapsed || 0);
+  const percent  = Math.min((typedValue.length / currentText.length) * 100, 100);
+
+  progress.style.width = percent + '%';
+
+  if (typedValue.length >= currentText.length) {
+    if (currentGroup !== null && currentIndex !== null) {
+      store.setLessonDone(currentGroup, currentIndex, { wpm, accuracy });
+      markButtonCompleted(currentGroup, currentIndex);
+      unlockNext(currentGroup, currentIndex);
+    }
+    showPopup(wpm, accuracy);
+  } else {
+    resultEl.innerHTML = `<b>WPM:</b> ${wpm} | <b>Accuracy:</b> ${accuracy}%`;
+  }
+});
+
+function retryLesson() {
+  if (currentText) {
+    startLesson(currentText, lessonTitle.textContent, currentKeys, currentGroup, currentIndex);
+  }
+}
+
+// ====== popup handling ======
+function showPopup(wpm, accuracy) {
+  popup.style.display = 'flex';
+
+  popupResult.innerHTML = `
+    <b>WPM:</b> ${wpm}<br>
+    <b>Accuracy:</b> ${accuracy}%
+  `;
+
+  const sCount  = (store.read().badges || []).length;
+  const starNum = Math.min(3, Math.max(1, Math.round(sCount / 3)));
+  const starStr = '★'.repeat(starNum) + '☆'.repeat(3 - starNum);
+
+  document.getElementById('popupStars').textContent = starStr;
+
+  if (!popupHandlerBound) {
+    document.addEventListener('keydown', popupEnterHandler);
+    popupHandlerBound = true;
+  }
+
+  updateTopPanel();
+}
+
+function popupEnterHandler(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    nextFromPopup();
+  }
+}
+
+function nextFromPopup() {
+  popup.style.display = 'none';
+  if (popupHandlerBound) {
+    document.removeEventListener('keydown', popupEnterHandler);
+    popupHandlerBound = false;
+  }
+  loadNextLesson(currentGroup, currentIndex);
+}
+
+function closePopup() {
+  popup.style.display = 'none';
+  if (popupHandlerBound) {
+    document.removeEventListener('keydown', popupEnterHandler);
+    popupHandlerBound = false;
+  }
+}
+
+// ====== lesson button helpers ======
+function getLessonButton(g, i) {
+  const buttons = Array.from(
+    lessonList.querySelectorAll('button.lesson-btn')
+  ).filter(b => b.dataset && b.dataset.g !== undefined);
+
+  return buttons.find(b =>
+    Number(b.dataset?.g) === g &&
+    Number(b.dataset?.i) === i
+  );
+}
+
+function markButtonCompleted(g, i) {
+  const btn = getLessonButton(g, i);
+  if (btn) btn.classList.add('completed');
+  updateTopPanel();
+}
+
+function unlockNext(g, i) {
+  const nextBtn = getLessonButton(g, i + 1);
+
+  if (nextBtn && nextBtn.classList.contains('locked')) {
+    nextBtn.classList.remove('locked');
+
+    const icon = nextBtn.querySelector('.lock-icon');
+    if (icon) icon.remove();
+
+    const txt  = LESSONS[g].items[i + 1].text;
+    const keys = LESSONS[g].keys;
+
+    nextBtn.onclick = () =>
+      startLesson(txt, `Lesson ${getGlobalNumber(g, i + 1)}: ${LESSONS[g].items[i + 1].title}`, keys, g, i + 1);
+
+    store.unlock(g, i + 1);
+  }
+}
+
+function loadNextLesson(g, i) {
+  if (g !== null) {
+    if (i + 1 < LESSONS[g].items.length) {
+      const btn = getLessonButton(g, i + 1);
+      if (btn && btn.classList.contains('locked')) {
+        btn.classList.remove('locked');
+
+        const ic = btn.querySelector('.lock-icon');
+        if (ic) ic.remove();
+
+        btn.onclick = () =>
+          startLesson(LESSONS[g].items[i + 1].text, `Lesson ${getGlobalNumber(g, i + 1)}: ${LESSONS[g].items[i + 1].title}`, LESSONS[g].keys, g, i + 1);
+
+        store.unlock(g, i + 1);
+      }
+
+      const startBtn = getLessonButton(g, i + 1);
+      if (startBtn) {
+        startBtn.onclick();
+        return;
+      }
+    }
+  }
+
+  for (let gg = (g || 0) + 1; gg < LESSONS.length; gg++) {
+    if (LESSONS[gg].items.length > 0) {
+      const btn = getLessonButton(gg, 0);
+
+      if (btn && btn.classList.contains('locked')) {
+        btn.classList.remove('locked');
+
+        const ic = btn.querySelector('.lock-icon');
+        if (ic) ic.remove();
+
+        btn.onclick = () =>
+          startLesson(LESSONS[gg].items[0].text, `Lesson ${getGlobalNumber(gg, 0)}: ${LESSONS[gg].items[0].title}`, LESSONS[gg].keys, gg, 0);
+
+        store.unlock(gg, 0);
+      }
+
+      const startBtn = getLessonButton(gg, 0);
+      if (startBtn) {
+        startBtn.onclick();
+        return;
+      }
+    }
+  }
+
+  alert("You've completed the last lesson available.");
+}
+
+// ====== unlock modal behavior ======
+let unlockTarget = null;
+
+function tryOpenLocked(g, i, btn, txt, keys) {
+  if (store.isUnlocked(g, i)) {
+    btn.classList.remove('locked');
+
+    const icon = btn.querySelector('.lock-icon');
+    if (icon) icon.remove();
+
+    btn.onclick = () =>
+      startLesson(txt, `Lesson ${getGlobalNumber(g, i)}: ${LESSONS[g].items[i].title}`, keys, g, i);
+
+    startLesson(txt, `Lesson ${getGlobalNumber(g, i)}: ${LESSONS[g].items[i].title}`, keys, g, i);
+    return;
+  }
+
+  unlockTarget = { g, i, btn, txt, keys };
+  unlockModal.style.display = 'flex';
+
+  unlockConfirm.onclick = () => {
+    store.unlock(g, i);
+
+    btn.classList.remove('locked');
+    const icon = btn.querySelector('.lock-icon');
+    if (icon) icon.remove();
+
+    btn.onclick = () =>
+      startLesson(txt, `Lesson ${getGlobalNumber(g, i)}: ${LESSONS[g].items[i].title}`, keys, g, i);
+
+    unlockModal.style.display = 'none';
+    unlockTarget = null;
+
+    startLesson(txt, `Lesson ${getGlobalNumber(g, i)}: ${LESSONS[g].items[i].title}`, keys, g, i);
+  };
+}
+
+function closeUnlock() {
+  unlockModal.style.display = 'none';
+  unlockTarget = null;
+}
+
+    // ====== badges & stats ======
+    const BADGES = [
+      { id:"first", name:"First Steps", desc:"Complete your first lesson", test:d=>d.totals?.completed>=1 },
+      { id:"five", name:"Getting Warm", desc:"Complete 5 lessons", test:d=>d.totals?.completed>=5 },
+      { id:"ten", name:"Consistent", desc:"Complete 10 lessons", test:d=>d.totals?.completed>=10 },
+      { id:"twenty", name:"Committed", desc:"Complete 20 lessons", test:d=>d.totals?.completed>=20 },
+      { id:"wpm25", name:"Speed 25", desc:"Hit 25 WPM once", test:d=>d.totals?.bestWPM>=25 },
+      { id:"wpm35", name:"Speed 35", desc:"Hit 35 WPM once", test:d=>d.totals?.bestWPM>=35 },
+      { id:"wpm50", name:"Speed 50", desc:"Hit 50 WPM once", test:d=>d.totals?.bestWPM>=50 },
+      { id:"acc90", name:"Accurate 90", desc:"Reach 90% accuracy", test:d=>d.totals?.bestACC>=90 },
+      { id:"acc95", name:"Accuracy Ace", desc:"Reach 95% accuracy", test:d=>d.totals?.bestACC>=95 },
+      { id:"session5", name:"Sessioner", desc:"Complete 5 sessions", test:d=>d.totals?.sessions>=5 },
+      { id:"session10", name:"Marathon", desc:"Complete 10 sessions", test:d=>d.totals?.sessions>=10 },
+      { id:"symbols-used", name:"Symbols Beginner", desc:"Complete at least one symbol lesson", test:d=>Object.keys(d.lessons || {}).some(k=>{ const [g,i] = k.split('-').map(Number); const txt = (LESSONS[g] && LESSONS[g].items[i])?.text || ''; return /[!@#$%^&*(),.?":{}|<>]/.test(txt); }) },
+      { id:"streak3", name:"3 in a row", desc:"Complete 3 lessons", test:d=>d.totals?.completed>=3 },
+      { id:"streak7", name:"7 in a row", desc:"Complete 7 lessons", test:d=>d.totals?.completed>=7 },
+      { id:"allHome", name:"Home Row Master", desc:"Complete all Home Row lessons", test:d=>Object.keys(d.lessons||{}).filter(k=>k.startsWith('0-')).length >= LESSONS[0].items.length },
+      { id:"allTop", name:"Top Row Master", desc:"Complete all Top Row lessons", test:d=>Object.keys(d.lessons||{}).filter(k=>k.startsWith('1-')).length >= LESSONS[1].items.length },
+      { id:"numbers", name:"Number Friend", desc:"Complete a lesson containing numbers", test:d=>Object.keys(d.lessons||{}).some(k=>{ const [g,i] = k.split('-').map(Number); const txt = (LESSONS[g] && LESSONS[g].items[i])?.text || ''; return /\d/.test(txt); }) },
+      { id:"symbols2", name:"Symbolist", desc:"Complete 3 symbol lessons", test:d=>Object.keys(d.lessons||{}).filter(k=>k.startsWith('5-')).length>=3 },
+      { id:"hard1", name:"Hard Worker", desc:"Complete 1 hard lesson", test:d=>Object.keys(d.lessons||{}).filter(k=>k.startsWith('8-')).length>=1 },
+      { id:"collector", name:"Collector", desc:"Earn 5 badges", test:d=> (d.badges || []).length >= 5 }
+    ];
+
+  function averageWPM(d) {
+    if (!d?.totals?.sessions) return 0;
+    return Math.round(d.totals.totalWPM / d.totals.sessions);
+  }
+
+  function showStats() {
+    const d = store.read();
+    const body = `
+      <h2>Overall Stats</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <b>Lessons Completed</b>
+          <div style="font-size:22px;margin-top:6px">${d.totals?.completed || 0}</div>
+        </div>
+        <div class="stat-card">
+          <b>Average WPM</b>
+          <div style="font-size:22px;margin-top:6px">${averageWPM(d)}</div>
+        </div>
+        <div class="stat-card">
+          <b>Best WPM</b>
+          <div style="font-size:22px;margin-top:6px">${d.totals?.bestWPM || 0}</div>
+        </div>
+        <div class="stat-card">
+          <b>Best Accuracy</b>
+          <div style="font-size:22px;margin-top:6px">${d.totals?.bestACC || 0}%</div>
+        </div>
+      </div>
+    `;
+    const box = document.getElementById('statsContent');
+    box.innerHTML =
+      body +
+      `<div style="margin-top:14px;display:flex;gap:8px;justify-content:center">
+        <button onclick="closeStats()">Close</button>
+        <button onclick="resetAllSavedProgress()">Reset Saved Progress</button>
+      </div>`;
+    document.getElementById('statsModal').style.display = 'flex';
+  }
+
+  function closeStats() {
+    document.getElementById('statsModal').style.display = 'none';
+  }
+
+  function showBadges() {
+    const d = store.read();
+    const earned = d.badges || [];
+    const grid = BADGES.map(b => {
+      const has = earned.includes(b.id);
+      return `
+        <div class="badge ${has ? '' : 'locked'}">
+          <div style="font-weight:700">${b.name}</div>
+          <div style="color:#8b949e;font-size:13px">${b.desc}</div>
+        </div>`;
+    }).join('');
+    const body = `
+      <h2>Your Badges</h2>
+      <div class="badges-wrap">${grid}</div>
+      <div style="margin-top:14px;text-align:center">
+        <button onclick="closeBadges()">Close</button>
+      </div>
+    `;
+    document.getElementById('badgesContent').innerHTML = body;
+    document.getElementById('badgesModal').style.display = 'flex';
+  }
+
+  function closeBadges() {
+    document.getElementById('badgesModal').style.display = 'none';
+  }
+
+  function setBadgeEarned(id) {
+    const d = store.read();
+    d.badges = d.badges || [];
+    if (!d.badges.includes(id)) {
+      d.badges.push(id);
+      store.write(d);
+      showBadgeEarnedPopup(BADGES.find(b => b.id === id)?.name || 'Badge Earned');
+      runConfetti();
+      updateTopPanel();
+    }
+  }
+
+  function checkBadgesOnProgress(d) {
+    BADGES.forEach(b => {
+      try {
+        if (b.test(d)) setBadgeEarned(b.id);
+      } catch (e) {
+        /* ignore */
+      }
+    });
+  }
+
+  function showBadgeEarnedPopup(name) {
+    badgeNameEl.textContent = name;
+    badgePopup.style.display = 'flex';
+    badgePopup.style.pointerEvents = 'auto';
+    setTimeout(() => {
+      badgePopup.style.pointerEvents = 'none';
+      badgePopup.style.display = 'none';
+    }, 2200);
+  }
+
+  // confetti
+  function runConfetti() {
+    const canvas = document.getElementById('confettiCanvas'),
+      ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const w = canvas.width,
+      h = canvas.height;
+    const parts = Array.from({ length: 120 }).map(() => ({
+      x: Math.random() * w,
+      y: -Math.random() * h,
+      r: 2 + Math.random() * 4,
+      s: 2 + Math.random() * 3,
+      a: Math.random() * Math.PI * 2,
+      col: `hsl(${Math.random() * 360},80%,60%)`
+    }));
+    let t = 0,
+      maxT = 120;
+
+    function frame() {
+      ctx.clearRect(0, 0, w, h);
+      parts.forEach(p => {
+        p.y += p.s;
+        p.x += Math.sin(p.y * 0.02 + p.a) * 2;
+        ctx.fillStyle = p.col;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r * 1.3, p.r, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      if (++t < maxT) requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, w, h);
+    }
+    frame();
+  }
+
+  function resetAllSavedProgress() {
+    if (!confirm('Clear all saved progress? This will delete lessons, badges and stats.')) return;
+    store.clearAll();
+    refreshButtonsFromStore();
+    alert('Saved progress cleared.');
+    document.getElementById('statsModal').style.display = 'none';
+  }
+
+  // ====== refresh UI from storage ======
+  function refreshButtonsFromStore() {
+    loadLessons();
+    const saved = store.read();
+
+    Object.keys(saved.lessons || {}).forEach(k => {
+      const [g, i] = k.split('-').map(Number);
+      const btn = getLessonButton(g, i);
+      if (btn) btn.classList.add('completed');
+    });
+
+    Object.keys(saved.unlocks || {}).forEach(k => {
+      const [g, i] = k.split('-').map(Number);
+      const btn = getLessonButton(g, i);
+      if (btn) {
+        btn.classList.remove('locked');
+        const icon = btn.querySelector('.lock-icon');
+        if (icon) icon.remove();
+        btn.onclick = () =>
+          startLesson(
+            LESSONS[g].items[i].text,
+            `Lesson ${getGlobalNumber(g, i)}: ${LESSONS[g].items[i].title}`,
+            LESSONS[g].keys,
+            g,
+            i
+          );
+      }
+    });
+
+    LESSONS.forEach((sec, g) => {
+      const btn0 = getLessonButton(g, 0);
+      if (btn0)
+        btn0.onclick = () =>
+          startLesson(
+            sec.items[0].text,
+            `Lesson ${getGlobalNumber(g, 0)}: ${sec.items[0].title}`,
+            sec.keys,
+            g,
+            0
+          );
+    });
+
+    updateTopPanel();
+  }
+
+  // update top-right panel
+  function updateTopPanel() {
+    const d = store.read();
+    const completed = d.totals?.completed || 0;
+    panelCompleted.textContent = completed;
+
+    const badges = (d.badges || []).length;
+    const starsCount = Math.min(3, Math.floor(badges / 2) + (badges > 0 ? 1 : 0));
+    panelStars.textContent = '★'.repeat(starsCount) + '☆'.repeat(3 - starsCount);
+
+    const points =
+      (d.totals?.completed || 0) * 100 + (d.totals?.sessions || 0) * 20;
+    panelPoints.textContent = points;
+  }
+
+  // misc UI helpers
+  function customTest() {
+    const txt = prompt('Enter custom text for typing:');
+    if (txt)
+      startLesson(
+        txt,
+        'Custom Test',
+        'abcdefghijklmnopqrstuvwxyz1234567890',
+        null,
+        null
+      );
+  }
+
+  // init
+  loadLessons();
+  refreshButtonsFromStore();
+
+  // expose functions used inline
+  window.showStats = showStats;
+  window.showBadges = showBadges;
+  window.customTest = customTest;
+  window.retryLesson = retryLesson;
+  window.closePopup = closePopup;
+  window.nextFromPopup = nextFromPopup;
+  window.closeUnlock = closeUnlock;
+  window.resetAllSavedProgress = resetAllSavedProgress;
+  window.feedback = feedback;
+  window.openToc = openToc;
+  window.closeToc = closeToc;
+
+  // ensure idle tip hides when clicking elsewhere
+  document.addEventListener('click', e => {
+    if (!typingBlock.contains(e.target)) {
+      /* don't hide when typing in block */
+    }
+  });
+
+  // resize confetti canvas
+  window.addEventListener('resize', () => {
+    const c = document.getElementById('confettiCanvas');
+    if (c) {
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Feedback Form</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background: url("photo2.jpeg") no-repeat center center fixed;
+      background-size: cover;
+      flex-direction: column;
+    }
+
+    .form-container {
+      background: rgba(255, 255, 255, 0.728);
+      padding: 15px 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      width: 350px;
+      z-index: 2;
+      position: relative;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin: 8px 0 4px;
+    }
+    input[type="text"], input[type="tel"], textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+    .gender {
+      margin-bottom: 12px;
+    }
+    .gender label {
+      display: inline-block;
+      margin-right: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #063e2e;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-bottom: 5px;
+    }
+    button:hover {
+      background: #16a363;
+    }
+    .next-button {
+      background: #16a363;
+      font-size: 14px;
+    }
+    .next-button:hover {
+      background: #063e2e;
+    }
+    .submit-button {
+      display: none;
+      background: #063e2e;
+    }
+    .submit-button:hover {
+      background: #16a363;
+    }
+
+    /* --- Monkey Rating Section --- */
+    .monkey-container {
+      text-align: center;
+      margin-top: 0;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 10px;
+      border-radius: 12px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.3);
+      width: 350px;
+      display: none;
+    }
+    .monkey-container h3 {
+      margin: 8px 0;
+      color: #333;
+      font-size: 16px;
+    }
+    .character {
+      width: 180px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .character img {
+      width: 100%;
+    }
+    .smile {
+      position: absolute;
+      top: 118px;
+      left: 60px;
+    }
+    input.monkey {
+      transform: rotate(90deg);
+      width: 100px;
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      opacity: 0;
+      cursor: grab;
+    }
+    .rating-text {
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 10px;
+      color: #444;
+    }
+
+    .step-indicator {
+      text-align: center;
+      color: #333;
+      font-size: 14px;
+      margin-bottom: 10px;
+      position: absolute;
+      top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Step Indicator -->
+<div class="step-indicator">Step 1/2: Feedback Form</div>
+
+<!-- Feedback Form -->
+<div class="form-container">
+  <h2>Feedback Form</h2>
+  <form id="feedbackForm">
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" required>
+
+    <div class="gender">
+      <label>Gender:</label>
+      <label><input type="radio" name="gender" value="Male" required> Male</label>
+      <label><input type="radio" name="gender" value="Female" required> Female</label>
+    </div>
+
+    <label for="phone">Phone Number:</label>
+    <input type="tel" id="phone" name="phone" required pattern="[0-9]{10}" placeholder="Enter 10-digit number">
+
+    <label for="feedback">Your Feedback:</label>
+    <textarea id="feedback" name="feedback" rows="3" placeholder="Tell us what you like or what to improve..." required></textarea>
+
+    <button type="button" id="nextBtn" class="next-button">Step 2/2: Rate Experience →</button>
+  </form>
+</div>
+
+<!-- Monkey Feedback Section (Hidden Initially) -->
+<div class="monkey-container" id="monkeyContainer">
+  <h3>Move the mouse over the monkey to rate!</h3>
+  <div class="character">
+    <img src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/217233/monkey.svg" alt="Monkey">
+    <svg class="smile" height="20px" width="70px" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 10 C 20 10, 40 10, 50 10" fill="transparent" stroke="#562911" stroke-linecap="round" stroke-width="4"/>
+    </svg>
+  </div>
+  <div class="rating-text">Neutral</div>
+  <button type="button" id="submitRating" class="submit-button">Submit Rating</button>
+</div>
+
+<script>
+  // Store form data temporarily
+  let formData = {};
+
+  // Validate and store form data
+  function validateAndStoreForm() {
+    const name = document.getElementById('name').value;
+    const gender = document.querySelector('input[name="gender"]:checked')?.value;
+    const phone = document.getElementById('phone').value;
+    const feedback = document.getElementById('feedback').value;
+
+    if (!name || !gender || !phone || !feedback) {
+      alert('Please fill out all fields!');
+      return false;
+    }
+
+    formData = { name, gender, phone, feedback };
+    return true;
+  }
+
+  // Next button in form
+  const nextBtn = document.getElementById('nextBtn');
+  const formContainer = document.querySelector('.form-container');
+  const monkeyContainer = document.getElementById('monkeyContainer');
+  const stepIndicator = document.querySelector('.step-indicator');
+  const submitRatingBtn = document.getElementById('submitRating');
+
+  nextBtn.addEventListener('click', function() {
+    if (validateAndStoreForm()) {
+      // Hide form, show monkey
+      formContainer.style.display = 'none';
+      stepIndicator.textContent = 'Step 2/2: Monkey Rating';
+      monkeyContainer.style.display = 'block';
+      // Initially hide submit until interaction
+      submitRatingBtn.style.display = 'none';
+    }
+  });
+
+  // Monkey rating system
+  const character = document.querySelector('.character');
+  const smilePath = document.querySelector('.smile path');
+  const ratingText = document.querySelector('.rating-text');
+  let currentRating = 10;
+  let hasInteracted = false;
+
+  function updateMouth(value) {
+    currentRating = value;
+    const level = value / 20;
+    let startY, c1y, c2y, endY;
+    const mid = 0.5;
+
+    if (level <= mid) {
+      const t = (mid - level) / mid;
+      startY = 15 + t * 5;
+      c1y = 15 - t * 10;
+      c2y = 15 - t * 10;
+      endY = 15 + t * 5;
+    } else {
+      const t = (level - mid) / (1 - mid);
+      startY = 15 - t * 5;
+      c1y = 15 + t * 5;
+      c2y = 15 + t * 5;
+      endY = 15 - t * 5;
+    }
+
+    const curve = `M10 ${startY} C 20 ${c1y}, 40 ${c2y}, 50 ${endY}`;
+    smilePath.setAttribute("d", curve);
+
+    let text = "";
+    if (value < 7) {
+      text = "Not Satisfied 😢";
+    } else if (value < 14) {
+      text = "Neutral 😐";
+    } else {
+      text = "Happy 😄";
+    }
+    ratingText.textContent = text;
+  }
+
+  character.addEventListener('mousemove', function(e) {
+    const rect = character.getBoundingClientRect();
+    let relY = (e.clientY - rect.top) / rect.height * 20;
+    relY = Math.max(0, Math.min(20, relY));
+    updateMouth(relY);
+    if (!hasInteracted) {
+      hasInteracted = true;
+      submitRatingBtn.style.display = 'block';
+    }
+  });
+
+  // Final submit
+  submitRatingBtn.addEventListener('click', function() {
+    const name = formData.name;
+    const gender = formData.gender;
+    const phone = formData.phone;
+    const feedback = formData.feedback;
+    const rating = currentRating;
+
+    alert(`Thank you, ${name}, for your feedback!\nRating: ${rating}/20\nGender: ${gender}\nPhone: ${phone}\nFeedback: ${feedback}`);
+    // Reset everything if needed
+    formContainer.style.display = 'block';
+    monkeyContainer.style.display = 'none';
+    stepIndicator.textContent = 'Step 1/2: Feedback Form';
+    document.getElementById('feedbackForm').reset();
+    hasInteracted = false;
+    submitRatingBtn.style.display = 'none';
+    updateMouth(10); // Reset to neutral
+  });
+
+  // Initialize to neutral
+  updateMouth(10);
+</script>
+
+</body>
+</html>

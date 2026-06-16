@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CG Generalist / Designer Developer</title>
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #000;
+    }
+
+    *,
+    *:before,
+    *:after {
+      box-sizing: border-box;
+    }
+
+    /* =======================
+       SIMPLE CLEAN TEXT STYLE
+    ==========================*/
+    h1 {
+      color: #ffffff;
+      position: absolute;
+      left: 50%;
+      top: 20%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 3em;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(255,255,255,0.8);
+    }
+
+    h1:after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 4px;
+      left: 0;
+      bottom: -8px;
+      background: #fff;
+      transition: 500ms all ease-in-out;
+    }
+
+    /* =======================
+       ADVANCED BUTTON ANIMATION
+    ==========================*/
+    a.cta {
+      display: block;
+      position: absolute;
+      height: 50px;
+      line-height: 50px;
+      width: 140px;
+      text-align: center;
+      color: #fff;
+      text-decoration: none;
+      left: 50%;
+      bottom: 20%;
+      transform: translateX(-50%);
+      border: 2px solid #fff;
+      font-size: .9em;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(4px);
+    }
+
+    a.cta span {
+      position: relative;
+      z-index: 2;
+    }
+
+    a.cta::before, a.cta::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: all 0.5s;
+    }
+
+    a.cta:hover::before {
+      left: 100%;
+    }
+
+    a.cta:hover {
+      color: #0ff;
+      box-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+      transform: translateX(-50%) scale(1.1);
+    }
+
+    a.cta:active {
+      transform: translateX(-50%) scale(0.95);
+    }
+
+    /* Neon Pulse Glow */
+    @keyframes pulse {
+      0% { box-shadow: 0 0 10px #0ff; }
+      50% { box-shadow: 0 0 25px #0ff; }
+      100% { box-shadow: 0 0 10px #0ff; }
+    }
+
+    a.cta:hover {
+      animation: pulse 1.2s infinite;
+    }
+
+    .container {
+      background: #09f;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .one-half {
+      position: absolute;
+      width: 50%;
+      height: 100%;
+      overflow: hidden;
+      transition: 500ms all ease-in-out;
+    }
+
+    .one-half.left {
+      left: 0;
+      background: url(photo1.jpg) center center no-repeat;
+      background-size: cover;
+    }
+
+    .one-half.left:before {
+      content: '';
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 0, 120, 0.5);
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: 500ms all ease-in-out;
+    }
+
+    .one-half.right {
+      right: 0;
+      background: url(photo15.jpg) center center no-repeat;
+      background-size: cover;
+    }
+
+    .one-half.right:before {
+      content: '';
+      width: 100%;
+      height: 100%;
+      background: rgba(25, 120, 220, 0.5);
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: 500ms all ease-in-out;
+    }
+
+    .container.left-is-hovered .left {
+      width: 85%;
+    }
+
+    .container.left-is-hovered .left h1:after {
+      width: 100%;
+    }
+
+    .container.left-is-hovered .right {
+      width: 15%;
+    }
+
+    .container.left-is-hovered .right:before {
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 2;
+    }
+
+    .container.right-is-hovered .right {
+      width: 85%;
+    }
+
+    .container.right-is-hovered .right h1:after {
+      width: 100%;
+    }
+
+    .container.right-is-hovered .left {
+      width: 15%;
+    }
+
+    .container.right-is-hovered .left:before {
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="one-half left">
+      <h1>Typing Lessons</h1>
+      <a href="lessons.html" class="cta"><span>Let's Go</span></a>
+    </div>
+    <div class="one-half right">
+      <h1>Typing Game</h1>
+      <a href="page3.html" class="cta"><span>Let's Go</span></a>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+    const $l = $('.left');
+    const $r = $('.right');
+
+    $l.mouseenter(function() {
+      $('.container').addClass('left-is-hovered');
+    }).mouseleave(function() {
+      $('.container').removeClass('left-is-hovered');
+    });
+
+    $r.mouseenter(function() {
+      $('.container').addClass('right-is-hovered');
+    }).mouseleave(function() {
+      $('.container').removeClass('right-is-hovered');
+    });
+  </script>
+
+</body>
+</html>
